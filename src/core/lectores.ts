@@ -1,7 +1,7 @@
 // Lee cualquier archivo de movimientos y lo convierte en filas (una tabla de celdas).
 // Todo pasa en el navegador: el archivo nunca sale del dispositivo.
 // Las librerías pesadas (Excel, PDF, lectura de fotos) se cargan solo cuando hacen falta.
-import { renglonesAFilas, type Filas } from './importar'
+import { renglonesAFilas, type Filas, type Renglon } from './importar'
 
 export type Origen = 'tabla' | 'pdf' | 'foto' | 'ofx'
 
@@ -114,11 +114,13 @@ async function leerPdf(archivo: File, progreso: Progreso): Promise<Filas> {
   const { default: worker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
   pdfjs.GlobalWorkerOptions.workerSrc = worker
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) }).promise
-  const renglones: string[] = []
+  const renglones: Renglon[] = []
   let conTexto = false
+  let desplazamiento = 0 // para que la altura siga creciendo de una página a la siguiente
   for (let p = 1; p <= doc.numPages; p++) {
     progreso(`Leyendo la página ${p} de ${doc.numPages}…`, Math.round((p / doc.numPages) * 100))
     const pagina = await doc.getPage(p)
+    const alto = pagina.getViewport({ scale: 1 }).height
     const contenido = await pagina.getTextContent()
     // Se agrupan los pedacitos de texto por altura (cada renglón) y se ordenan de izquierda a derecha
     const porLinea = new Map<number, { x: number; s: string; ancho: number }[]>()
@@ -132,7 +134,7 @@ async function leerPdf(archivo: File, progreso: Progreso): Promise<Filas> {
     }
     ;[...porLinea.entries()]
       .sort((a, b) => b[0] - a[0])
-      .forEach(([, partes]) => {
+      .forEach(([y, partes]) => {
         partes.sort((a, b) => a.x - b.x)
         let linea = ''
         let fin = -Infinity
@@ -140,8 +142,9 @@ async function leerPdf(archivo: File, progreso: Progreso): Promise<Filas> {
           linea += (linea && parte.x - fin > 2 ? '   ' : linea ? ' ' : '') + parte.s.trim()
           fin = parte.x + parte.ancho
         }
-        renglones.push(linea)
+        renglones.push({ texto: linea, y: desplazamiento + (alto - y) })
       })
+    desplazamiento += alto + 1000
   }
   if (conTexto) return renglonesAFilas(renglones)
   // PDF escaneado (es una imagen): se lee como foto, página por página

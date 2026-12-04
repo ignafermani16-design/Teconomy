@@ -212,3 +212,34 @@ describe('lectores de texto', async () => {
     expect(f[1]).toEqual(['2026-12-02', 'COTO', '-18500.00'])
   })
 })
+
+describe('PDF con descripciones en varias líneas (estilo Mercado Pago)', () => {
+  it('pega cada línea suelta al movimiento más cercano y saca los números de operación', () => {
+    const r = (texto: string, y: number) => ({ texto, y })
+    const filas = renglonesAFilas([
+      r('Fecha   Descripción   ID de la operación   Valor   Saldo', 0),
+      r('01-04-2026   Rendimientos   1741825713760   $ 4,59   $ 7.960,70', 30),
+      r('Transferencia enviada Ana', 52),
+      r('02-04-2026   152954170862   $ -1.500,00   $ 6.460,70', 60),
+      r('Pérez Gómez', 68),
+      r('Transferencia recibida Juan', 92),
+      r('02-04-2026   153074235222   $ 20.000,00   $ 26.460,70', 100),
+      r('Carlos López', 108),
+      r('14-04-2026   Pago Microsoft   154800365436   $ -903,18   $ 25.557,52', 130),
+      r('2/4', 160),
+    ])
+    expect(filas.slice(1)).toEqual([
+      ['01-04-2026', 'Rendimientos', '4,59', '7.960,70'],
+      ['02-04-2026', 'Transferencia enviada Ana Pérez Gómez', '-1.500,00', '6.460,70'],
+      ['02-04-2026', 'Transferencia recibida Juan Carlos López', '20.000,00', '26.460,70'],
+      ['14-04-2026', 'Pago Microsoft', '-903,18', '25.557,52'],
+    ])
+    const mov = armarMovimientos(filas, detectarColumnas(filas, HOY), OPC, HOY, VACIO).movimientos
+    expect(mov.map((m) => [m.tipo, m.monto, m.categoria])).toEqual([
+      ['ingreso', 4.59, 'Inversiones'],
+      ['gasto', 1500, 'Otros'],
+      ['ingreso', 20000, 'Otros'],
+      ['gasto', 903.18, 'Servicios'],
+    ])
+  })
+})

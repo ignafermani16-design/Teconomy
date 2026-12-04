@@ -261,7 +261,7 @@ const PALABRAS_GASTO: Record<string, string[]> = {
   Alimentos: ['coto', 'carrefour', 'dia %', 'supermercado', 'super', 'jumbo', 'disco', 'vea', 'changomas', 'walmart', 'la anonima', 'almacen', 'verduleria', 'carniceria', 'panaderia', 'rappi', 'pedidosya', 'pedidos ya', 'mcdonald', 'burger', 'starbucks', 'cafe', 'kiosco', 'maxikiosco', 'restaurant', 'resto', 'pizzeria', 'heladeria', 'dietetica', 'fiambreria', 'autoservicio', 'mayorista', 'makro', 'diarco', 'vital'],
   Transporte: ['sube', 'ypf', 'shell', 'axion', 'puma', 'uber', 'cabify', 'didi', 'peaje', 'ausa', 'estacionamiento', 'cochera', 'trenes', 'nafta', 'combustible', 'taxi', 'remis', 'aerolineas', 'flybondi', 'jetsmart', 'despegar'],
   Vivienda: ['alquiler', 'expensas', 'consorcio', 'inmobiliaria', 'hipoteca', 'easy', 'sodimac', 'ferreteria', 'pintureria'],
-  Servicios: ['edenor', 'edesur', 'epec', 'edea', 'metrogas', 'naturgy', 'camuzzi', 'ecogas', 'aysa', 'aguas', 'personal', 'claro', 'movistar', 'telecentro', 'fibertel', 'telecom', 'flow', 'directv', 'abl', 'arba', 'agip', 'afip', 'arca', 'municipalidad', 'seguro', 'monotributo', 'internet', 'luz', 'gas'],
+  Servicios: ['edenor', 'edesur', 'epec', 'edea', 'metrogas', 'naturgy', 'camuzzi', 'ecogas', 'aysa', 'aguas', 'personal', 'claro', 'movistar', 'telecentro', 'fibertel', 'telecom', 'flow', 'directv', 'abl', 'arba', 'agip', 'afip', 'arca', 'municipalidad', 'seguro', 'monotributo', 'internet', 'luz', 'gas', 'microsoft', 'google', 'apple', 'icloud', 'adobe', 'openai', 'chatgpt', 'claude'],
   Salud: ['farmacia', 'farmacity', 'osde', 'swiss medical', 'galeno', 'medife', 'omint', 'sancor salud', 'ioma', 'pami', 'hospital', 'clinica', 'sanatorio', 'odontolog', 'laboratorio', 'optica', 'medico', 'kinesio', 'psicolog'],
   Educación: ['universidad', 'facultad', 'colegio', 'escuela', 'instituto', 'udemy', 'coursera', 'platzi', 'libreria', 'cuota escolar', 'matricula', 'curso'],
   Ocio: ['netflix', 'spotify', 'disney', 'hbo', 'max', 'paramount', 'prime video', 'youtube', 'steam', 'playstation', 'xbox', 'nintendo', 'cine', 'cinemark', 'hoyts', 'showcase', 'ticketek', 'all access', 'passline', 'bar', 'cerveceria', 'boliche', 'teatro', 'gimnasio', 'megatlon', 'sportclub'],
@@ -413,29 +413,69 @@ function filasConNegativos(filas: Filas, j: number, enc: number): boolean {
 
 // ---------- Texto suelto (PDF y fotos) → filas ----------
 // Convierte renglones como "04/12 COTO SUC 123   -18.500,00   1.200.000,00"
-// en filas [fecha, descripción, monto, saldo?]
+// en filas [fecha, descripción, monto, saldo?].
+// Si se conoce la altura de cada renglón (PDF), los renglones de texto sin fecha ni montos
+// (descripciones partidas en dos o tres líneas) se pegan al movimiento que tienen más cerca.
+export interface Renglon {
+  texto: string
+  y?: number // posición vertical (mayor = más abajo); entre páginas sigue creciendo
+}
+
 const RE_MONTO = /\(?-?\$?\s?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?\)?-?|\(?-?\$?\s?\d+(?:[.,]\d{1,2})?\)?-?/g
 const RE_FECHA_INICIO = /^\s*(\d{1,2}[-/.]\d{1,2}(?:[-/.]\d{2,4})?|\d{4}-\d{2}-\d{2}|\d{1,2}[\s-][a-zA-Z]{3}[a-zA-Z]*\.?(?:[\s-]\d{2,4})?)\s+/
+const RE_ID = /(^|\s)\d{9,}(?=\s|$)/g // números de operación o de comprobante (no son montos)
+const pareceMonto = (t: string) => /[.,]\d{2}\)?-?$/.test(t) || /[.,]\d{3}/.test(t) || /\d{4,}/.test(t)
+const RUIDO = /^(\d+\s*\/\s*\d+|p[aá]gina \d+.*|fecha\b.*|descripci[oó]n\b.*|id de la|operaci[oó]n|valor|saldo|importe|detalle de movimientos.*)$/i
 
-export function renglonesAFilas(renglones: string[]): Filas {
-  const filas: Filas = [['Fecha', 'Descripción', 'Monto', 'Saldo']]
-  for (const r of renglones) {
-    const m = r.match(RE_FECHA_INICIO)
-    if (!m) continue
-    let resto = r.slice(m[0].length).trim()
-    // los montos van al final del renglón
-    const montos: string[] = []
-    for (;;) {
-      const fin = resto.match(new RegExp(`(?:^|\\s)(${RE_MONTO.source})\\s*$`))
-      if (!fin || montos.length >= 3) break
-      const cand = fin[1].trim()
-      // un número suelto como "12" (sucursal, cuota) no es un monto: tiene que tener decimales, miles o 4+ cifras
-      if (!/[.,]\d{2}\)?-?$/.test(cand) && !/[.,]\d{3}/.test(cand) && !/\d{4,}/.test(cand)) break
-      montos.unshift(cand)
-      resto = resto.slice(0, resto.length - fin[0].length).trim()
+function separar(linea: string) {
+  // "$ -1.500,00" → "-1.500,00"; "$ 4,59" → "4,59"
+  let resto = linea.replace(/\$\s*-\s*/g, '-').replace(/\$\s*/g, '').replace(RE_ID, ' ').replace(/\s+/g, ' ').trim()
+  const montos: string[] = []
+  for (;;) {
+    const fin = resto.match(new RegExp(`(?:^|\\s)(${RE_MONTO.source})\\s*$`))
+    if (!fin || montos.length >= 3) break
+    const cand = fin[1].trim()
+    // un número suelto como "12" (sucursal, cuota) no es un monto: tiene que tener decimales, miles o 4+ cifras
+    if (!pareceMonto(cand)) break
+    montos.unshift(cand)
+    resto = resto.slice(0, resto.length - fin[0].length).trim()
+  }
+  return { resto, montos }
+}
+
+export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
+  const lista: Renglon[] = renglones.map((r) => (typeof r === 'string' ? { texto: r } : r))
+  type Mov = { fecha: string; partes: { y: number; t: string }[]; y: number; montos: string[] }
+  const movs: Mov[] = []
+  const sueltos: { y: number; t: string }[] = []
+  lista.forEach((r, i) => {
+    const y = r.y ?? i
+    const m = r.texto.match(RE_FECHA_INICIO)
+    if (m) {
+      const { resto, montos } = separar(r.texto.slice(m[0].length))
+      if (montos.length > 0) {
+        movs.push({ fecha: m[1], partes: resto ? [{ y, t: resto }] : [], y, montos })
+        return
+      }
     }
-    if (montos.length === 0) continue
-    filas.push([m[1], resto, montos.length >= 2 ? montos[montos.length - 2] : montos[0], montos.length >= 2 ? montos[montos.length - 1] : ''])
+    const t = r.texto.replace(RE_ID, ' ').replace(/\s+/g, ' ').trim()
+    if (t && !RUIDO.test(t) && separar(t).montos.length === 0 && /[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(t)) sueltos.push({ y, t })
+  })
+  // Descripciones en varias líneas: cada línea suelta va con el movimiento más cercano (si está cerca)
+  if (movs.length > 1 && lista.some((r) => r.y !== undefined)) {
+    const pasos = movs.slice(1).map((m, k) => m.y - movs[k].y).filter((d) => d > 0).sort((a, b) => a - b)
+    const tope = (pasos[Math.floor(pasos.length / 2)] ?? 20) * 0.75
+    for (const s of sueltos) {
+      let mejor: Mov | null = null
+      for (const m of movs) if (!mejor || Math.abs(m.y - s.y) < Math.abs(mejor.y - s.y)) mejor = m
+      if (mejor && Math.abs(mejor.y - s.y) <= tope) mejor.partes.push(s)
+    }
+  }
+  const filas: Filas = [['Fecha', 'Descripción', 'Monto', 'Saldo']]
+  for (const m of movs) {
+    const desc = m.partes.sort((a, b) => a.y - b.y).map((p) => p.t).join(' ')
+    const { montos } = m
+    filas.push([m.fecha, desc, montos.length >= 2 ? montos[montos.length - 2] : montos[0], montos.length >= 2 ? montos[montos.length - 1] : ''])
   }
   return filas
 }
