@@ -15,6 +15,15 @@ export interface Lectura {
   esTarjeta?: boolean // parece un resumen de tarjeta de crédito (los consumos vienen en positivo)
 }
 
+// Opciones iniciales según lo que se ve en el archivo. En un resumen de tarjeta los consumos vienen
+// en positivo y los pagos en negativo (al revés que en una cuenta); si no hay ningún negativo,
+// todo se toma como gasto sin necesidad de dar vuelta nada.
+export function opcionesSugeridas(filas: Filas, lectura: Lectura): Opciones {
+  const j = lectura.roles.indexOf('monto')
+  const hayNegativos = j >= 0 && filas.some((f, i) => i > lectura.filaEncabezado && (leerMonto(f[j]) ?? 0) < 0)
+  return { sinSigno: 'gasto', invertir: Boolean(lectura.esTarjeta && hayNegativos) }
+}
+
 export interface Opciones {
   // Cuando el archivo no dice qué es gasto y qué ingreso (todos los montos positivos)
   sinSigno: 'gasto' | 'ingreso'
@@ -262,7 +271,7 @@ export function detectarColumnas(filas: Filas, hoy: string, nombreArchivo = ''):
 
 // Resumen de tarjeta de crédito: no tiene saldo, los consumos vienen en positivo
 // y aparece el pago del resumen (en negativo) o el nombre de la tarjeta.
-const PAGO_TARJETA = /(^| )(su pago|pago recibido|pago de (la )?tarjeta|pago tarjeta|pago del resumen|pago resumen|payment received)( |$)/
+const PAGO_TARJETA = /(^| )(su pago|pago recibido|pago de (la )?tarjeta|pago tarjeta|pago del resumen|pago resumen|pago en (pesos|dolares)|payment received)( |$)/
 function pareceTarjeta(filas: Filas, enc: number, roles: Rol[], nombreArchivo: string): boolean {
   if (roles.includes('saldo') || roles.includes('debito') || roles.includes('credito')) return false
   const jM = roles.indexOf('monto')
@@ -279,9 +288,11 @@ function pareceTarjeta(filas: Filas, enc: number, roles: Rol[], nombreArchivo: s
       if (jD >= 0 && PAGO_TARJETA.test(normalizar(texto(f[jD])))) pago = true
     }
   })
-  const encabezado = normalizar([nombreArchivo, ...filas.slice(0, Math.max(enc, 0) + 1).flat().map(texto)].join(' '))
+  const descs = jD >= 0 ? filas.slice(enc + 1, enc + 40).map((f) => texto(f[jD])) : []
+  const encabezado = normalizar([nombreArchivo, ...filas.slice(0, Math.max(enc, 0) + 1).flat().map(texto), ...descs].join(' '))
   const nombreTarjeta = /(^| )(tarjeta|visa|mastercard|master|amex|american express|cabal|credit card|naranja)( |$)/.test(encabezado)
-  return pos > 0 && pos >= neg * 2 && (pago || nombreTarjeta)
+  const cuotas = descs.filter((d) => /\(cuota \d+ de \d+\)|\s\d{2}\/\d{2}$/.test(d)).length
+  return pos > 0 && pos >= neg * 2 && (pago || nombreTarjeta || cuotas >= 2)
 }
 
 export const lecturaCompleta = (roles: Rol[]) =>
@@ -445,7 +456,7 @@ export function armarMovimientos(
     const monto = Math.round(Math.abs(valor) * 100) / 100
     const repetido = yaEsta.has(`${tipo === 'gasto' ? 'g' : 'i'}|${fecha}|${monto.toFixed(2)}`)
     // En un resumen de tarjeta, el pago del resumen no es un ingreso: es plata que ya salió de otra cuenta
-    const esPagoTarjeta = tipo === 'ingreso' && PAGO_TARJETA.test(normalizar(desc))
+    const esPagoTarjeta = (tipo === 'ingreso' || lectura.esTarjeta === true) && PAGO_TARJETA.test(normalizar(desc))
     movimientos.push({
       clave: `f${i}`,
       fecha,
@@ -495,6 +506,7 @@ const RUIDO = /^(\d+\s*\/\s*\d+|p[aá]gina \d+.*|fecha\b.*|descripci[oó]n\b.*|i
 function separar(linea: string) {
   // "$ -1.500,00" → "-1.500,00"; "$ 4,59" → "4,59"
   let resto = linea
+    .replace(/u\$s|us\$/gi, '') // los dólares se marcan aparte
     .replace(/([+-])\s*\$\s*/g, '$1') // "- $ 500" → "-500"
     .replace(/\$\s*-\s*/g, '-') // "$ -500" → "-500"
     .replace(/\$\s*/g, '')
@@ -517,7 +529,7 @@ function separar(linea: string) {
 
 export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
   const lista: Renglon[] = renglones.map((r) => (typeof r === 'string' ? { texto: r } : r))
-  type Mov = { fecha: string; partes: { y: number; t: string }[]; y: number; montos: string[] }
+  type Mov = { fecha: string; partes: { y: number; t: string }[]; y: number; montos: string[]; usd: boolean }
   const movs: Mov[] = []
   const sueltos: { y: number; t: string }[] = []
   let saldoInicial: string | null = null
@@ -530,7 +542,7 @@ export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
     if (m) {
       const { resto, montos } = separar(r.texto.slice(m[0].length))
       if (montos.length > 0) {
-        movs.push({ fecha: m[1], partes: resto ? [{ y, t: resto }] : [], y, montos })
+        movs.push({ fecha: m[1], partes: resto ? [{ y, t: resto }] : [], y, montos, usd: /u\$s|usd|us\$/i.test(r.texto) })
         return
       }
     }
@@ -547,19 +559,23 @@ export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
       if (mejor && Math.abs(mejor.y - s.y) <= tope) mejor.partes.push(s)
     }
   }
-  const filas: Filas = [['Fecha', 'Descripción', 'Monto', 'Saldo']]
-  if (saldoInicial && movs.some((m) => m.montos.length >= 2)) filas.push(['', 'Saldo anterior', '', separar(saldoInicial).montos[0] ?? saldoInicial])
+  const hayDolares = movs.some((m) => m.usd)
+  const filas: Filas = [['Fecha', 'Descripción', 'Monto', 'Saldo', ...(hayDolares ? ['Moneda'] : [])]]
+  if (saldoInicial && movs.some((m) => m.montos.length >= 2)) filas.push(['', 'Saldo anterior', '', separar(saldoInicial).montos[0] ?? saldoInicial, ...(hayDolares ? ['ARS'] : [])])
   for (const m of movs) {
     const desc = m.partes
       .sort((a, b) => a.y - b.y)
       .map((p) => p.t)
       .join(' ')
+      .replace(/^(naranja x|visa|mastercard|cabal)\s+\d{1,6}\s+/i, '') // "Naranja X 518 CHANGOMAS" → "CHANGOMAS"
       .replace(/^\d{4,8}\s+/, '') // número de comprobante al principio
+      .replace(/^(u\$s|us|usd)\s+/i, '')
+      .replace(/\s(u\$s|us|usd)$/i, '')
       .replace(/\s(\d{1,2})\/(\d{1,2})$/, (_, a: string, b: string) => ` (cuota ${+a} de ${+b})`)
       .replace(/\s[+-]$/, '')
       .trim()
     const { montos } = m
-    filas.push([m.fecha, desc, montos.length >= 2 ? montos[montos.length - 2] : montos[0], montos.length >= 2 ? montos[montos.length - 1] : ''])
+    filas.push([m.fecha, desc, montos.length >= 2 ? montos[montos.length - 2] : montos[0], montos.length >= 2 ? montos[montos.length - 1] : '', ...(hayDolares ? [m.usd ? 'USD' : 'ARS'] : [])])
   }
   return filas
 }

@@ -2,7 +2,7 @@
 // Los datos son inventados; lo que se imita es la forma de cada archivo (columnas, formatos de
 // fecha y monto, filas de títulos y totales, varias monedas, estados, resúmenes de tarjeta…).
 import { describe, expect, it } from 'vitest'
-import { armarMovimientos, detectarColumnas, renglonesAFilas, type Filas, type Opciones } from '../core/importar'
+import { armarMovimientos, detectarColumnas, opcionesSugeridas, renglonesAFilas, type Filas } from '../core/importar'
 import { leerCsv } from '../core/lectores'
 
 const HOY = '2026-12-04'
@@ -10,7 +10,7 @@ const VACIO = { gastos: [], ingresos: [] }
 
 function leer(filas: Filas, nombre = '') {
   const lectura = detectarColumnas(filas, HOY, nombre)
-  const opc: Opciones = { sinSigno: 'gasto', invertir: lectura.esTarjeta ?? false }
+  const opc = opcionesSugeridas(filas, lectura)
   const r = armarMovimientos(filas, lectura, opc, HOY, VACIO)
   const elegidos = r.movimientos.filter((m) => m.incluir)
   const suma = (t: 'gasto' | 'ingreso') => Math.round(elegidos.filter((m) => m.tipo === t).reduce((a, m) => a + m.monto, 0) * 100) / 100
@@ -211,5 +211,58 @@ describe('limpieza de descripciones en PDF', () => {
     ])
     expect(filas.slice(1).map((f) => f[1])).toEqual(['FRAVEGA (cuota 2 de 6)', 'Rendimientos'])
     expect(filas[2][2]).toBe('152,30')
+  })
+})
+
+// Estructuras copiadas de resúmenes reales publicados en internet (con datos inventados)
+describe('formatos reales', () => {
+  it('Ualá caja de ahorro: "28 oct 2026", "-$510,00" pegado y descripción en la línea de abajo', () => {
+    const r = (texto: string, y: number) => ({ texto, y })
+    const filas = renglonesAFilas([
+      r('Saldo Inicial $510,00', 0),
+      r('Movimientos del mes', 10),
+      r('Fecha   Descripción   Débitos   Créditos   Saldo', 20),
+      r('Saldo Inicial   $510,00', 30),
+      r('28 oct 2026   Juana Pérez   -$510,00   $0,00', 50),
+      r('Egreso de dinero a tu cuenta de pago', 58),
+      r('29 oct 2026   Rendimientos   $3,20   $3,20', 80),
+    ])
+    const { r: res, gastos, ingresos } = leer(filas)
+    expect(res.movimientos.map((m) => m.descripcion)).toEqual(['Juana Pérez Egreso de dinero a tu cuenta de pago', 'Rendimientos'])
+    expect(gastos).toBe(510)
+    expect(ingresos).toBe(3.2)
+  })
+
+  it('tarjeta Naranja X: "Naranja X 518 CHANGOMAS 06/06" y el pago del resumen en positivo', () => {
+    const filas = renglonesAFilas([
+      '17/06/26 Naranja X 518 CHANGOMAS 06/06 3.999,85',
+      '17/06/26 Naranja X 519 CHANGOMAS 06/12 5.833,25',
+      '16/09/26 Naranja X 6025 STREETBIKE 03/06 14.602,09',
+      'Pago del resumen anterior',
+      '07/11/26 PAGO EN PESOS 72.668,81',
+    ])
+    const { lectura, r: res, gastos, ingresos, elegidos } = leer(filas, 'resumen.pdf')
+    expect(lectura.esTarjeta).toBe(true)
+    expect(elegidos.map((m) => m.descripcion)).toEqual(['CHANGOMAS (cuota 6 de 6)', 'CHANGOMAS (cuota 6 de 12)', 'STREETBIKE (cuota 3 de 6)'])
+    expect(gastos).toBe(24435.19)
+    expect(ingresos).toBe(0)
+    expect(res.movimientos.find((m) => m.descripcion === 'PAGO EN PESOS')!.incluir).toBe(false)
+  })
+
+  it('Santander "Mi resumen de cuenta": pesos y dólares en el mismo PDF', () => {
+    const filas = renglonesAFilas([
+      'Fecha   Comprobante   Movimiento   Caja de Ahorro en pesos   Cuenta Corriente en pesos   Saldo en cuenta',
+      '27/02/26   Saldo Inicial   $ 163.231,82   $ 0,00   $ 163.231,82',
+      '01/03/26   192033   Transferencia recibida   $ 50.000,00   $ 213.231,82',
+      '03/03/26   192034   Compra con tarjeta de débito Coto   $ -18.000,00   $ 195.231,82',
+      'Fecha   Comprobante   Movimiento   Caja de Ahorro en dólares   Saldo en cuenta',
+      '27/02/26   Saldo Inicial   U$S 5.867,93   U$S 5.867,93',
+      '09/03/26   Pago interes por saldo en cuenta   U$S 0,05   U$S 5.867,98',
+    ])
+    const { r: res, gastos, ingresos } = leer(filas)
+    expect(res.movimientos.map((m) => m.descripcion)).toEqual(['Transferencia recibida', 'Compra con tarjeta de débito Coto'])
+    expect(gastos).toBe(18000)
+    expect(ingresos).toBe(50000)
+    expect(res.otraMoneda).toEqual({ cantidad: 2, monedas: ['USD'] })
   })
 })

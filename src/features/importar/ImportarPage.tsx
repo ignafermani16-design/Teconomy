@@ -26,6 +26,7 @@ import {
   firmaDe,
   lecturaCompleta,
   normalizar,
+  opcionesSugeridas,
   type Filas,
   type Lectura,
   type Movimiento,
@@ -146,7 +147,7 @@ export default function ImportarPage() {
         l = { ...l, roles: recordado.roles, seguro: true }
         setOpciones(recordado.opciones)
         if (cuentas.some((c) => c.id === recordado.cuentaId)) cuenta = recordado.cuentaId
-      } else setOpciones({ sinSigno: 'gasto', invertir: l.esTarjeta ?? false })
+      } else setOpciones(opcionesSugeridas(f, l))
       if (!cuenta) cuenta = adivinarCuenta(archivo.name)
       setFilas(f)
       setLectura(l)
@@ -385,7 +386,7 @@ export default function ImportarPage() {
                 {repetidos === 1 ? '1 ya estaba anotado y quedó' : `${repetidos} ya estaban anotados y quedaron`} sin marcar, para que no se dupliquen.
               </Typography>
             )}
-            {lectura.esTarjeta && opciones.invertir && (
+            {lectura.esTarjeta && (
               <Typography color="text.secondary" sx={{ mt: 1 }}>
                 Parece el resumen de una tarjeta de crédito: los consumos se toman como gastos y el pago del resumen queda sin marcar.
               </Typography>
