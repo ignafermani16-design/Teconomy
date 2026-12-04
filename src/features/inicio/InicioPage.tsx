@@ -236,8 +236,8 @@ export default function InicioPage() {
         )}
 
         <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5, mt: { xs: 2.5, sm: 3 } }}>
-          <Accion icono={<IconoGastos />} titulo="Anoté un gasto" texto="Pagué o compré algo" onClick={() => setDialogo('gasto')} />
-          <Accion icono={<IconoIngresos />} titulo="Anoté un ingreso" texto="Me entró dinero" onClick={() => setDialogo('ingreso')} />
+          <Accion icono={<IconoGastos />} titulo="Anotar un gasto" texto="Algo que pagaste o compraste" onClick={() => setDialogo('gasto')} />
+          <Accion icono={<IconoIngresos />} titulo="Anotar un ingreso" texto="Dinero que recibiste" onClick={() => setDialogo('ingreso')} />
         </Stack>
       </Box>
 
@@ -273,7 +273,7 @@ export default function InicioPage() {
           </Titulo>
           {ultimos.length === 0 ? (
             <Typography color="text.secondary">
-              Todavía no anotaste nada. Usá "Anoté un gasto" o "Anoté un ingreso" para empezar.
+              Todavía no anotaste nada. Usá "Anotar un gasto" o "Anotar un ingreso" para empezar.
             </Typography>
           ) : (
             agruparPorDia(ultimos).map((g, gi) => (

@@ -54,7 +54,7 @@ const ANCHO = '16.5rem'
 const grupos = [
   { titulo: '', items: [{ texto: 'Inicio', ruta: '/inicio', Icono: IconoInicio }] },
   {
-    titulo: 'Mi plata',
+    titulo: 'Mi dinero',
     items: [
       { texto: 'Cuentas', ruta: '/cuentas', Icono: IconoCuentas },
       { texto: 'Transferencias', ruta: '/transferencias', Icono: IconoTransferencias },

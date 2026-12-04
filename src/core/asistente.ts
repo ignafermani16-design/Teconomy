@@ -28,7 +28,7 @@ export interface Respuesta {
   sugerencias?: string[] // ids de preguntas relacionadas
 }
 
-export type Grupo = 'Mi plata' | 'Este mes' | 'Límites y pagos' | 'Cómo se usa' | 'Problemas y dudas'
+export type Grupo = 'Mi dinero' | 'Este mes' | 'Límites y pagos' | 'Cómo se usa' | 'Problemas y dudas'
 
 export interface Pregunta {
   id: string
@@ -137,10 +137,10 @@ const AYUDA = (id: string, texto: string, claves: string[], parrafos: string[], 
 })
 
 export const PREGUNTAS: Pregunta[] = [
-  // ===== Mi plata =====
+  // ===== Mi dinero =====
   {
     id: 'saldo',
-    grupo: 'Mi plata',
+    grupo: 'Mi dinero',
     texto: '¿Cuánta plata tengo?',
     claves: ['asciende mi plata', 'plata total!', 'dinero total!', 'cuanta plata', 'plata tengo', 'plata me queda', 'plata hay', 'saldo', 'cuanto tengo', 'dinero tengo', 'cuanto hay', 'cada cuenta', 'mis cuentas', 'patrimonio', 'en total tengo', 'cuanto dispongo', 'con cuanto cuento', 'tengo plata', 'cuanto tengo ahorrado', 'mi saldo', 'mis saldos', 'balance de mis cuentas', 'cuanto tengo en'],
     responder: (c) => {
@@ -158,7 +158,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     id: 'cuenta_mas',
-    grupo: 'Mi plata',
+    grupo: 'Mi dinero',
     texto: '¿Desde qué cuenta gasto más?',
     claves: ['que cuenta', 'cual cuenta', 'desde que cuenta', 'cuenta gasto', 'cuenta uso', 'mas uso'],
     responder: (c) => {
@@ -178,7 +178,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     id: 'ingresos',
-    grupo: 'Mi plata',
+    grupo: 'Mi dinero',
     texto: '¿Cuánto ingresé este mes?',
     claves: ['cuantos&ingresos!', 'cuantos&cobros!', 'cuanta plata entro!', 'cuanta plata entra!', 'recibi', 'me transfirieron&sueldo!', 'me transfirieron!', 'ingres', 'cobre', 'cobr', 'me entro', 'entraron', 'sueldo', 'gane', 'ganancia', 'depositaron', 'me pagaron', 'me pagan', 'me llego', 'entrada de plata', 'entrada', 'mis ingresos', 'ver ingresos', 'plata me entro', 'plata me llego', 'me ingreso', 'plata ingres', 'cuanta plata cobr'],
     responder: (c, entrada) => {
@@ -196,7 +196,7 @@ export const PREGUNTAS: Pregunta[] = [
   },
   {
     id: 'balance',
-    grupo: 'Mi plata',
+    grupo: 'Mi dinero',
     texto: '¿Cuánto me sobró o pude ahorrar este mes?',
     claves: ['puse de lado', 'cuanto aparte!', 'aparte&mes', 'ahorr', 'sobr', 'balance', 'me quedo', 'quedo de', 'diferencia', 'guard', 'positivo', 'negativo', 'me sobro', 'me sobra', 'sobro plata', 'gane o perdi', 'quedo libre', 'mas de lo que gano!', 'mas de lo que gan!', 'menos gastos', 'ingresos menos', 'estoy en positivo', 'estoy en negativo'],
     responder: (c) => {
@@ -438,7 +438,7 @@ export const PREGUNTAS: Pregunta[] = [
 
   {
     id: 'transferido',
-    grupo: 'Mi plata',
+    grupo: 'Mi dinero',
     texto: '¿Cuánto transferí entre mis cuentas?',
     claves: ['cuanto&pase!', 'cuanto&transfer!', 'cuanta&transfer!', 'cuantas&transferencias!', 'que transfer!', 'transferi!', 'transferido!', 'transferiste!', 'transferencias&hice!', 'transferencias&mes!', 'transferencias&total!', 'mis transferencias!', 'ver transferencias!', 'ultimas transferencias!', 'total transferido!', 'cuanto&pase&cuenta!', 'cuanto&pase a!', 'cuanto le pase!', 'cuanto mande&cuenta!', 'cuanto movi!', 'cuanta plata&pase!', 'cuanta plata&movi!', 'plata que pase!', 'plata que movi!', 'movimientos entre cuentas!', 'pasajes entre cuentas!', 'que pase de una cuenta!', 'cuanto saque&cajero!', 'cuanto saque&efectivo!', 'cuanto retire!', 'cuanto retiro!', 'cuanto&saque!', 'cuanto&retire!', 'cuanta plata&saque!', 'cuanta plata&retire!', 'cuanta plata&mande!', 'cuanto&mande!', 'pase&entre!', 'movi&entre!', 'mande&cuenta!', 'mande&a otra cuenta!', 'cuanto saque del banco!'],
     responder: (c, entrada) => {
@@ -563,11 +563,11 @@ export const PREGUNTAS: Pregunta[] = [
     'Así la app sabe cuánto hay en cada lugar. Si recién empezás, creá una que se llame "Efectivo" y listo.',
   ], { texto: 'Ir a Cuentas', ruta: '/cuentas' }, ['ayuda_gasto', 'saldo']),
   AYUDA('ayuda_gasto', '¿Cómo anoto un gasto?', ['anoto un gasto', 'anotar un gasto', 'cargar un gasto', 'agregar un gasto', 'nuevo gasto', 'como cargo un gasto', 'registrar gasto', 'anotar gasto', 'cargar gastos', 'gast&anot', 'gast&carg', 'gast&agreg', 'gast&regist', 'gast&pong', 'gast&pon', 'compr&carg', 'compr&agreg', 'compr&anot', 'compr&regist', 'compr&pon', 'donde&gastos'], [
-    'En Inicio tocá "Anoté un gasto". Escribís cuánto gastaste, elegís la categoría y la cuenta, y guardás. Si no ponés fecha, se toma la de hoy.',
+    'En Inicio tocá "Anotar un gasto". Escribís cuánto gastaste, elegís la categoría y la cuenta, y guardás. Si no ponés fecha, se toma la de hoy.',
     'También podés usar el botón naranja "Anotar gasto" que aparece en las otras pantallas.',
   ], { texto: 'Ir a Gastos', ruta: '/gastos' }, ['ayuda_cuotas', 'ayuda_borrar']),
   AYUDA('ayuda_ingreso', '¿Cómo anoto un ingreso?', ['anoto&sueldo!', 'anoto mi sueldo!', 'cargo&sueldo!', 'registro&sueldo!', 'anoto lo que cobro!', 'anoto&cobro!', 'anoto un ingreso', 'anotar un ingreso', 'cargar un ingreso', 'agregar un ingreso', 'nuevo ingreso', 'registrar ingreso', 'ingreso&anot', 'ingreso&carg', 'ingreso&agreg', 'ingreso&regist', 'ingreso&pong', 'cobre&anot', 'cobro&anot', 'lo que cobro', 'plata&entro&anot', 'sueldo&anot&una vez'], [
-    'En Inicio tocá "Anoté un ingreso", poné el monto, la categoría y en qué cuenta entró la plata.',
+    'En Inicio tocá "Anotar un ingreso", poné el monto, la categoría y en qué cuenta entró el dinero.',
   ], { texto: 'Ir a Ingresos', ruta: '/ingresos' }, ['ayuda_sueldo']),
   AYUDA('ayuda_sueldo', '¿Puedo cargar mi sueldo una sola vez?', ['sueldo fijo', 'cargar mi sueldo', 'cargo el sueldo', 'sueldo automatico', 'ingreso fijo', 'todos los meses cobro', 'sueldo cada mes', 'sueldo&todos los meses', 'cobro lo mismo', 'cobro igual', 'sueldo&automatic', 'sueldo&fijo', 'sueldo&cada mes', 'sueldo&carg&una vez', 'cobro lo mismo!', 'cobro igual!', 'cobro&todos los meses!', 'cobro&cada mes!', 'sueldo&todos los meses!', 'sueldo&fijo!', 'sueldo&carg!', 'sueldo&anot!'], [
     'Sí. En Ingresos podés crear un ingreso fijo: ponés cuánto cobrás y qué día, y la app lo anota sola todos los meses.',
@@ -623,7 +623,7 @@ export const PREGUNTAS: Pregunta[] = [
 
 const PORID = new Map(PREGUNTAS.map((p) => [p.id, p]))
 export const preguntaPorId = (id: string) => PORID.get(id)
-export const GRUPOS: Grupo[] = ['Mi plata', 'Este mes', 'Límites y pagos', 'Cómo se usa', 'Problemas y dudas']
+export const GRUPOS: Grupo[] = ['Mi dinero', 'Este mes', 'Límites y pagos', 'Cómo se usa', 'Problemas y dudas']
 
 // Preguntas con las que arranca la conversación
 export const INICIALES = ['resumen', 'saldo', 'restante', 'proximos', 'top', 'ayuda_cuenta']
