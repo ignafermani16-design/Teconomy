@@ -1,75 +1,91 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+<img src="public/favicon.svg" alt="" width="72" height="72">
 
-Currently, two official plugins are available:
+# Teconomy
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Tus finanzas personales, claras y sin estrés.**
 
-## React Compiler
+Una app web para anotar gastos e ingresos, ver cuánto dinero tenés y planificar el mes,
+pensada para que cualquier persona la entienda desde el primer uso.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+[Abrir la app](https://teconomy.gestion-gastos.workers.dev)
 
-## Expanding the ESLint configuration
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-1c1c1c?logo=supabase&logoColor=3ecf8e)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-f38020?logo=cloudflare&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-instalable-5a0fc8?logo=pwa&logoColor=white)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+</div>
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+<p align="center">
+  <img src="docs/capturas/inicio.png" alt="Pantalla de inicio de Teconomy en computadora" width="72%">
+  &nbsp;
+  <img src="docs/capturas/inicio-celular.png" alt="Pantalla de inicio de Teconomy en celular" width="21%">
+</p>
+<p align="center"><sub>Capturas con datos de ejemplo.</sub></p>
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Qué hace
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- **Tu dinero de un vistazo:** saldo total y por cuenta (efectivo, banco, billetera virtual, tarjeta).
+- **Anotar en segundos:** gastos e ingresos con categoría, cuotas y fecha.
+- **Pagos fijos y sueldo:** los movimientos que se repiten se proyectan solos y aparecen en "Próximos pagos".
+- **Límites por categoría:** avisos tranquilos cuando te acercás al límite que pusiste.
+- **Reportes:** en qué se va el dinero, mes a mes.
+- **Transferencias** entre tus cuentas.
+- **Cotizaciones** del dólar y otras monedas, con conversor.
+- **Asistente:** respondé preguntas como "¿cuánto gasté en comida este mes?" en lenguaje común.
+- **Para todos:** letra grande, alto contraste, modo oscuro, fechas exactas y "Deshacer" al borrar.
+- **Instalable** en celular y computadora, y funciona aunque se corte internet por un rato.
 
-```
+## Tecnologías
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+| Parte | Herramientas |
+| --- | --- |
+| Interfaz | React 19, TypeScript, MUI, React Router, Recharts |
+| Estado y formularios | Zustand, React Hook Form, Zod |
+| Datos y cuentas | Supabase (PostgreSQL y autenticación) |
+| Publicación | Cloudflare Workers, Vite, PWA |
+| Pruebas | Vitest |
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Estructura
 
 ```
+src/
+├── core/       lógica de negocio: cálculos, asistente, sincronización
+├── features/   una carpeta por sección (inicio, gastos, cuentas, reportes…)
+├── shared/     componentes y utilidades comunes
+└── pruebas/    pruebas automáticas
+```
+
+## Correr el proyecto
+
+Requisitos: Node.js 20 o superior.
+
+```bash
+npm install
+cp .env.example .env.local   # completá con los datos de tu proyecto de Supabase
+npm run dev
+```
+
+| Comando | Para qué |
+| --- | --- |
+| `npm run dev` | Servidor local con recarga automática |
+| `npm test` | Pruebas automáticas |
+| `npm run build` | Compila la app en `dist/` |
+
+## Publicación
+
+Cada cambio que llega a `main` se compila y se publica automáticamente con Cloudflare Workers Builds.
+Las demás ramas generan una versión de vista previa.
+
+## Seguridad
+
+- Las claves nunca se suben al repositorio: van en `.env.local`, que está ignorado por Git.
+- La app usa solo la clave pública de Supabase. Cada persona ve únicamente sus propios datos,
+  porque el acceso está restringido por usuario en la base de datos.
+
+---
+
+<sub>Proyecto final de carrera · © 2026 Ignacio Fermani. Todos los derechos reservados.</sub>

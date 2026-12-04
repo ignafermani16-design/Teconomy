@@ -1,7 +1,9 @@
 {
-  "name": "teconomy-app",
+  "name": "teconomy",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "App web de finanzas personales: gastos, ingresos, cuentas, límites y reportes.",
+  "author": "Ignacio Fermani",
   "type": "module",
   "scripts": {
     "dev": "vite",
