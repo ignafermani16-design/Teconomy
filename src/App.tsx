@@ -13,6 +13,9 @@ import RestablecerPage from './features/auth/RestablecerPage'
 import TransferenciasPage from './features/transferencias/TransferenciasPage'
 import ReportesPage from './features/reportes/ReportesPage'
 import AsistentePage from './features/asistente/AsistentePage'
+import SuscripcionPage from './features/suscripcion/SuscripcionPage'
+import SoloPro from './features/suscripcion/SoloPro'
+import { IconoImportar } from './shared/Iconos'
 // El importador (y sus lectores de Excel, PDF y fotos) se descarga recién cuando alguien lo abre
 const ImportarPage = lazy(() => import('./features/importar/ImportarPage'))
 import ActualizarApp from './shared/ActualizarApp'
@@ -36,7 +39,21 @@ export default function App() {
           <Route path="recurrentes" element={<RecurrentesPage />} />
           <Route path="presupuestos" element={<PresupuestosPage />} />
           <Route path="reportes" element={<ReportesPage />} />
-          <Route path="importar" element={<Suspense fallback={null}><ImportarPage /></Suspense>} />
+          <Route
+            path="importar"
+            element={
+              <SoloPro
+                titulo="Importar movimientos"
+                texto="Cargá de una vez los movimientos de tu banco, tarjeta o billetera virtual: Excel, CSV, PDF del resumen o una foto. Revisás todo antes de guardar."
+                Icono={IconoImportar}
+              >
+                <Suspense fallback={null}>
+                  <ImportarPage />
+                </Suspense>
+              </SoloPro>
+            }
+          />
+          <Route path="suscripcion" element={<SuscripcionPage />} />
           <Route path="asistente" element={<AsistentePage />} />
         </Route>
       </Route>

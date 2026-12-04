@@ -16,6 +16,8 @@ import GastosVsInflacion from './GastosVsInflacion'
 import IngresosVsGastos from './IngresosVsGastos'
 import ResumenKpis from './ResumenKpis'
 import SaldoEvolucion from './SaldoEvolucion'
+import SoloPro from '../suscripcion/SoloPro'
+import { IconoTendencia } from '../../shared/Iconos'
 
 export default function ReportesPage() {
   const [mes, setMes] = useState(mesActual())
@@ -61,17 +63,24 @@ export default function ReportesPage() {
 
       <ResumenKpis ingresos={totalDelMes(ingresos, mes)} gastos={totalDelMes(gastos, mes)} />
       <GastosPorCategoria datos={gastosPorCategoria(gastos, mes)} mesTexto={etiquetaMes(mes, true)} />
-      <GastosChicos gastos={gastos} mes={mes} mesTexto={etiquetaMes(mes, true)} />
-      <IngresosVsGastos datos={porMes} />
-      <SaldoEvolucion datos={evolucionSaldo(cuentas, gastosReales, ingresos, transferencias, ultimosMeses(mes, 6), hoyISO())} />
-      <GastosVsInflacion
-        gastos={gastos}
-        inflacion={inflacion.datos}
-        cargando={inflacion.cargando}
-        error={inflacion.error}
-        recargar={inflacion.recargar}
-        mesTope={mesTope}
-      />
+      <SoloPro
+        compacto
+        titulo="Más reportes"
+        texto="Tus gastos comparados con la inflación, ingresos y gastos de los últimos 6 meses, cómo evolucionó tu saldo y los gastos chicos que suman mucho."
+        Icono={IconoTendencia}
+      >
+        <GastosChicos gastos={gastos} mes={mes} mesTexto={etiquetaMes(mes, true)} />
+        <IngresosVsGastos datos={porMes} />
+        <SaldoEvolucion datos={evolucionSaldo(cuentas, gastosReales, ingresos, transferencias, ultimosMeses(mes, 6), hoyISO())} />
+        <GastosVsInflacion
+          gastos={gastos}
+          inflacion={inflacion.datos}
+          cargando={inflacion.cargando}
+          error={inflacion.error}
+          recargar={inflacion.recargar}
+          mesTope={mesTope}
+        />
+      </SoloPro>
     </Stack>
   )
 }

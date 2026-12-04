@@ -81,7 +81,7 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     id: 'ayuda_importar', grupo: 'Cómo se usa', texto: '¿Puedo cargar los movimientos de mi banco de una vez?',
     claves: ['importar!', 'importo!', 'importacion!', 'subir&archivo', 'cargar&archivo', 'subir&excel', 'cargar&excel', 'importar&excel', 'subir&csv', 'resumen&banco', 'resumen&tarjeta', 'movimientos&banco', 'movimientos&mercado pago', 'automatic&carg', 'carga automatica', 'cargar todo junto', 'cargar todos&juntos', 'pdf&resumen', 'foto&resumen', 'extracto!'],
     parrafos: [
-      'Sí. En el menú entrá a «Importar» y elegí el archivo que descargás de tu banco o de Mercado Pago: Excel, CSV, PDF del resumen, OFX o una foto clara.',
+      'Sí, con el plan Pro. En el menú entrá a «Importar» y elegí el archivo que descargás de tu banco o de Mercado Pago: Excel, CSV, PDF del resumen, OFX o una foto clara.',
       'Teconomy reconoce las fechas, los montos y la categoría de cada movimiento, y te muestra todo antes de guardar. Los que ya estaban anotados quedan sin marcar para que no se dupliquen, y si algo no quedó bien podés tocar «Deshacer».',
       'El archivo se lee en tu dispositivo: no se sube a ningún lado.',
     ],
@@ -122,10 +122,20 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     enlace: { texto: 'Ir a Gastos', ruta: '/gastos' }, sugerencias: ['ayuda_no_aparece'],
   },
   {
+    id: 'ayuda_plan', grupo: 'Cómo se usa', texto: '¿Qué diferencia hay entre Gratis y Pro?',
+    claves: ['que es pro', 'que incluye pro', 'plan pro', 'version pro', 'suscripcion!', 'suscribirme', 'premium!', 'plan gratis', 'version gratis', 'gratis&pro', 'cuanto cuesta', 'tengo que pagar', 'hay que pagar', 'es gratis', 'mi plan!', 'cambiar de plan', 'activar pro'],
+    parrafos: [
+      'Con Gratis anotás y ordenás tu dinero: cuentas, gastos, ingresos, pagos fijos, límites, el resumen del mes y tus gastos por categoría.',
+      'Pro suma herramientas para entenderlo y cargar más rápido: importar movimientos de tu banco, la comparación con la inflación, los últimos 6 meses, la evolución del saldo, los gastos chicos y el conversor de monedas.',
+      'Por ahora es una demostración: no se cobra nada y podés volver a Gratis cuando quieras, sin perder datos.',
+    ],
+    enlace: { texto: 'Ver los planes', ruta: '/suscripcion' },
+  },
+  {
     id: 'ayuda_reportes', grupo: 'Cómo se usa', texto: '¿Dónde veo los gráficos y estadísticas?',
     claves: ['grafico', 'graficos', 'reporte', 'reportes', 'estadistica', 'estadisticas', 'evolucion de mi saldo', 'evolucion del saldo', 'ver&grafico', 'torta', 'diagrama', 'grafico!', 'graficos!', 'estadistica!', 'estadisticas!', 'evolucion de mi saldo!', 'evolucion del saldo!'],
     parrafos: [
-      'En "Reportes" (en el menú) tenés: tus gastos por categoría, ingresos contra gastos mes a mes, cómo evolucionó tu saldo, los gastos chicos y la comparación con la inflación.',
+      'En "Reportes" (en el menú) tenés el resumen del mes y tus gastos por categoría. Con Pro se suman los ingresos contra gastos mes a mes, cómo evolucionó tu saldo, los gastos chicos y la comparación con la inflación.',
       'Cada gráfico se puede ver también como tabla, por si te resulta más cómodo.',
     ],
     enlace: { texto: 'Ir a Reportes', ruta: '/reportes' }, sugerencias: ['top', 'chicos'],
@@ -134,7 +144,7 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     id: 'ayuda_inflacion', grupo: 'Cómo se usa', texto: '¿Qué muestra la comparación con la inflación?',
     claves: ['inflacion', 'inflacionaria', 'gastos vs inflacion', 'contra la inflacion', 'comparar&inflacion', 'aumentaron&inflacion', 'subieron&inflacion', 'afecta la inflacion', 'ipc', 'indec', 'inflacion!', 'grafico&inflacion!'],
     parrafos: [
-      'En Reportes, el gráfico "Gastos vs inflación" compara cuánto subieron tus gastos mes a mes contra la inflación mensual oficial (INDEC).',
+      'En Reportes (con el plan Pro), el gráfico "Gastos vs inflación" compara cuánto subieron tus gastos mes a mes contra la inflación mensual oficial (INDEC).',
       'La inflación se publica con unos días de retraso, por eso el último mes puede aparecer recién cuando sale el dato.',
     ],
     enlace: { texto: 'Ir a Reportes', ruta: '/reportes' },

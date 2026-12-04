@@ -15,6 +15,9 @@ import { MONEDAS, useMonedas, type CotizacionMoneda } from '../mercado/useMoneda
 import { useGastosConProyeccion } from '../recurrentes/proyeccion'
 import ListaProximosPagos from './ListaProximosPagos'
 import { totalDelMes } from '../reportes/datos'
+import { EtiquetaPro } from '../suscripcion/SoloPro'
+import { usePlan } from '../suscripcion/plan'
+import { useNavigate } from 'react-router-dom'
 
 
 function Tarjeta({ titulo, accion, children }: { titulo: string; accion?: React.ReactNode; children: React.ReactNode }) {
@@ -147,6 +150,8 @@ export function TarjetaCotizaciones() {
   const [sel, setSel] = useState(monedaGuardada)
   const [cantidad, setCantidad] = useState('100')
   const [convertir, setConvertir] = useState(false)
+  const { esPro } = usePlan()
+  const navegar = useNavigate()
   const [haciaPesos, setHaciaPesos] = useState(true)
   const esDolar = sel === 'USD'
   const dolar = useDolar()
@@ -264,8 +269,15 @@ export function TarjetaCotizaciones() {
               DolarApi
             </Typography>
             {base && (
-              <Button size="small" variant="outlined" startIcon={<IconoTransferencias />} onClick={() => setConvertir(true)} sx={{ flexShrink: 0 }}>
+              <Button
+                size="small"
+                variant="outlined"
+                startIcon={<IconoTransferencias />}
+                onClick={() => (esPro ? setConvertir(true) : navegar('/suscripcion'))}
+                sx={{ flexShrink: 0, gap: 0.5 }}
+              >
                 Convertir
+                {!esPro && <EtiquetaPro />}
               </Button>
             )}
           </Stack>

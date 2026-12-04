@@ -29,6 +29,7 @@ import {
   IconoAjustes,
   IconoAsistente,
   IconoCuentas,
+  IconoEstrella,
   IconoGastos,
   IconoImportar,
   IconoIngresos,
@@ -49,10 +50,12 @@ import { ANCHO_MIN_PANEL, useAjustes } from './ajustesStore'
 import DialogoEdicion from './DialogoEdicion'
 import { useOcultar } from './ocultarStore'
 import PanelAjustes from './PanelAjustes'
+import { EtiquetaPro } from '../features/suscripcion/SoloPro'
+import { usePlan } from '../features/suscripcion/plan'
 
 const ANCHO = '16.5rem'
 
-const grupos = [
+const grupos: { titulo: string; items: { texto: string; ruta: string; Icono: typeof IconoInicio; pro?: boolean }[] }[] = [
   { titulo: '', items: [{ texto: 'Inicio', ruta: '/inicio', Icono: IconoInicio }] },
   {
     titulo: 'Mi dinero',
@@ -66,7 +69,7 @@ const grupos = [
     items: [
       { texto: 'Ingresos', ruta: '/ingresos', Icono: IconoIngresos },
       { texto: 'Gastos', ruta: '/gastos', Icono: IconoGastos },
-      { texto: 'Importar', ruta: '/importar', Icono: IconoImportar },
+      { texto: 'Importar', ruta: '/importar', Icono: IconoImportar, pro: true },
     ],
   },
   {
@@ -79,7 +82,7 @@ const grupos = [
   {
     titulo: 'Análisis',
     items: [
-      { texto: 'Reportes', ruta: '/reportes', Icono: IconoReportes },
+      { texto: 'Reportes', ruta: '/reportes', Icono: IconoReportes, pro: false },
       { texto: 'Asistente', ruta: '/asistente', Icono: IconoAsistente },
     ],
   },
@@ -140,6 +143,7 @@ export default function Layout() {
   const { oculto, alternar: alternarOculto } = useOcultar()
   const [rapido, setRapido] = useState(false)
   const [toquesLogo, setToquesLogo] = useState(0)
+  const { esPro } = usePlan()
 
   const menu = (
     <Box component="nav" aria-label="Menú principal" sx={{ display: 'flex', flexDirection: 'column', height: '100%', p: 2 }}>
@@ -174,11 +178,34 @@ export default function Layout() {
               <i.Icono />
             </ListItemIcon>
             <ListItemText primary={i.texto} slotProps={{ primary: { sx: { fontWeight: 'inherit' } } }} />
+            {i.pro && !esPro && <EtiquetaPro />}
           </ListItemButton>
             ))}
           </Box>
         ))}
       </List>
+      <ListItemButton
+        component={NavLink}
+        to="/suscripcion"
+        onClick={() => setAbierto(false)}
+        sx={{
+          borderRadius: 2,
+          color: 'text.secondary',
+          fontWeight: 500,
+          mb: 0.5,
+          flexGrow: 0,
+          '&.active': { bgcolor: alpha(theme.palette.primary.main, 0.12), color: 'primary.main', fontWeight: 600 },
+        }}
+      >
+        <ListItemIcon sx={{ minWidth: 40, color: 'inherit' }}>
+          <IconoEstrella />
+        </ListItemIcon>
+        <ListItemText
+          primary="Tu plan"
+          secondary={esPro ? 'Pro' : 'Gratis'}
+          slotProps={{ primary: { sx: { fontWeight: 'inherit' } } }}
+        />
+      </ListItemButton>
       <ListItemButton
         onClick={alternarOculto}
         aria-pressed={oculto}
