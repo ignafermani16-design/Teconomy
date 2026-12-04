@@ -30,15 +30,48 @@ pensada para que cualquier persona la entienda desde el primer uso.
 
 - **Tu dinero de un vistazo:** saldo total y por cuenta (efectivo, banco, billetera virtual, tarjeta).
 - **Anotar en segundos:** gastos e ingresos con categoría, cuotas y fecha.
-- **Importador universal:** subí el Excel, CSV, PDF, OFX o una foto del resumen de tu banco o billetera; reconoce fechas, montos y categorías, evita repetidos y se puede deshacer. El archivo se lee en tu dispositivo.
+- **Importador universal** (Pro): subí el Excel, CSV, PDF, OFX o una foto del resumen de tu banco, billetera o tarjeta y se cargan todos los movimientos de una vez.
 - **Pagos fijos y sueldo:** los movimientos que se repiten se proyectan solos y aparecen en "Próximos pagos".
 - **Límites por categoría:** avisos tranquilos cuando te acercás al límite que pusiste.
-- **Reportes:** en qué se va el dinero, mes a mes.
+- **Reportes:** en qué se va el dinero este mes; con Pro, la comparación con la inflación, los últimos 6 meses, la evolución del saldo y los gastos chicos.
 - **Transferencias** entre tus cuentas.
-- **Cotizaciones** del dólar y otras monedas, con conversor.
+- **Cotizaciones** del dólar y otras monedas (el conversor es Pro).
 - **Asistente:** respondé preguntas como "¿cuánto gasté en comida este mes?" en lenguaje común.
 - **Para todos:** letra grande, alto contraste, modo oscuro, fechas exactas y "Deshacer" al borrar.
 - **Instalable** en celular y computadora, y funciona aunque se corte internet por un rato.
+
+## Importar movimientos
+
+<p align="center">
+  <img src="docs/capturas/importar.png" alt="Importador de Teconomy mostrando los movimientos leídos de un resumen en PDF" width="80%">
+</p>
+
+En vez de anotar todo a mano, se sube el archivo que da el banco y Teconomy:
+
+- **Lee casi cualquier formato:** Excel, CSV, OFX, el PDF del resumen (también con contraseña) o una foto.
+- **Reconoce solo las columnas:** fecha, detalle, importe, débito/crédito y saldo, aunque cada banco las llame distinto.
+- **Entiende los resúmenes de tarjeta:** los consumos son gastos, el pago del resumen no se cuenta dos veces, las cuotas quedan escritas ("cuota 3 de 12") y los dólares se separan.
+- **Sugiere la categoría** de cada movimiento y aprende de lo que ya anotaste.
+- **Evita repetidos** y muestra todo antes de guardar; si algo no quedó bien, se deshace con un toque.
+- **Es privado:** el archivo se lee en tu dispositivo y no se sube a ningún lado.
+
+Probado con la forma de los extractos de Mercado Pago, Ualá, Naranja X, Galicia, Santander, BBVA, Nación, Provincia, Macro, ICBC, Credicoop, Brubank, Lemon y AstroPay, y con resúmenes de tarjetas Visa, Mastercard y American Express.
+
+## Planes
+
+<p align="center">
+  <img src="docs/capturas/planes.png" alt="Página de planes Gratis y Pro" width="80%">
+</p>
+
+| Gratis: para anotar y ordenar tu dinero | Pro: para entenderlo y cargar todo más rápido |
+| --- | --- |
+| Inicio, cuentas, transferencias, gastos e ingresos | Todo lo del plan Gratis |
+| Pagos fijos y límites por categoría | Importador universal |
+| Resumen del mes y gastos por categoría | Tus gastos comparados con la inflación |
+| Cotizaciones, Asistente y exportar tus datos | Últimos 6 meses, evolución del saldo y gastos chicos |
+| Ocultar montos y accesibilidad | Conversor de monedas |
+
+> Los planes son una **demostración**: no se cobra nada y se puede pasar de un plan al otro cuando se quiera, sin perder datos.
 
 ## Tecnologías
 
