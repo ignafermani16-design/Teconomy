@@ -33,7 +33,7 @@ import {
   type Opciones,
   type Rol,
 } from '../../core/importar'
-import { ErrorLectura, FORMATOS_ACEPTADOS, leerArchivo } from '../../core/lectores'
+import { ErrorClave, ErrorLectura, FORMATOS_ACEPTADOS, leerArchivo } from '../../core/lectores'
 import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO } from '../../core/models'
 import { useAvisos } from '../../core/avisos'
 import ChipCategoria from '../../shared/categorias'
@@ -101,6 +101,8 @@ export default function ImportarPage() {
 
   const [paso, setPaso] = useState<Paso>('elegir')
   const [error, setError] = useState<string | null>(null)
+  const [pedirClave, setPedirClave] = useState<{ archivo: File; incorrecta: boolean } | null>(null)
+  const [clave, setClave] = useState('')
   const [progreso, setProgreso] = useState<{ texto: string; pc?: number }>({ texto: '' })
   const [nombreArchivo, setNombreArchivo] = useState('')
   const [filas, setFilas] = useState<Filas>([])
@@ -132,13 +134,14 @@ export default function ImportarPage() {
   const repetidos = movimientos.filter((m) => m.repetido).length
   const suma = (l: Movimiento[]) => l.reduce((a, m) => a + m.monto, 0)
 
-  async function abrir(archivo: File) {
+  async function abrir(archivo: File, clave?: string) {
     setError(null)
+    setPedirClave(null)
     setNombreArchivo(archivo.name)
     setPaso('leyendo')
     setProgreso({ texto: 'Leyendo el archivo…' })
     try {
-      const { filas: f } = await leerArchivo(archivo, (texto, pc) => setProgreso({ texto, pc }))
+      const { filas: f } = await leerArchivo(archivo, (texto, pc) => setProgreso({ texto, pc }), clave)
       if (f.length === 0) throw new ErrorLectura('El archivo está vacío.')
       let l = detectarColumnas(f, hoy, archivo.name)
       const recordado = leerFormatos()[firmaDe(f, l)]
@@ -157,6 +160,12 @@ export default function ImportarPage() {
       setVerColumnas(!l.seguro)
       setPaso('revisar')
     } catch (e) {
+      if (e instanceof ErrorClave) {
+        setPedirClave({ archivo, incorrecta: e.incorrecta })
+        setClave('')
+        setPaso('elegir')
+        return
+      }
       setError(
         e instanceof ErrorLectura
           ? e.message
@@ -217,6 +226,7 @@ export default function ImportarPage() {
 
   function reiniciar() {
     setPaso('elegir')
+    setPedirClave(null)
     setFilas([])
     setLectura(null)
     setError(null)
@@ -255,6 +265,42 @@ export default function ImportarPage() {
       {paso === 'elegir' && (
         <>
           {error && <Alert severity="info">{error}</Alert>}
+          {pedirClave && (
+            <Paper
+              component="form"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (clave) void abrir(pedirClave.archivo, clave)
+              }}
+              sx={{ p: { xs: 2.5, sm: 3 } }}
+            >
+              <Typography variant="h6" component="h2" sx={{ mb: 0.5 }}>
+                Este PDF tiene contraseña
+              </Typography>
+              <Typography color="text.secondary" sx={{ mb: 2 }}>
+                Muchos bancos protegen el resumen con tu número de documento, sin puntos. La contraseña se usa solo para abrir el archivo en tu dispositivo y no se guarda.
+              </Typography>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ alignItems: { sm: 'flex-start' } }}>
+                <TextField
+                  label="Contraseña del PDF"
+                  type="password"
+                  autoComplete="off"
+                  autoFocus
+                  value={clave}
+                  onChange={(e) => setClave(e.target.value)}
+                  error={pedirClave.incorrecta}
+                  helperText={pedirClave.incorrecta ? 'Esa contraseña no abre el PDF. Probá de nuevo.' : pedirClave.archivo.name}
+                  sx={{ flex: 1 }}
+                />
+                <Button type="submit" variant="contained" disabled={!clave} sx={{ minHeight: 56 }}>
+                  Abrir el PDF
+                </Button>
+                <Button onClick={() => setPedirClave(null)} sx={{ minHeight: 56 }}>
+                  Elegir otro archivo
+                </Button>
+              </Stack>
+            </Paper>
+          )}
           <Box
             component="section"
             onDragOver={(e) => {

@@ -17,14 +17,22 @@ const ext = (nombre: string) => nombre.toLowerCase().split('.').pop() ?? ''
 export const FORMATOS_ACEPTADOS = '.csv,.txt,.tsv,.xlsx,.xls,.xlsm,.ods,.ofx,.qfx,.pdf,.png,.jpg,.jpeg,.webp,image/*'
 
 export class ErrorLectura extends Error {}
+// El PDF tiene contraseña (muchos bancos mandan el resumen protegido con el DNI)
+export class ErrorClave extends ErrorLectura {
+  incorrecta: boolean
+  constructor(incorrecta: boolean) {
+    super(incorrecta ? 'Esa contraseña no abre el PDF. Probá de nuevo.' : 'Este PDF tiene contraseña.')
+    this.incorrecta = incorrecta
+  }
+}
 
-export async function leerArchivo(archivo: File, progreso: Progreso = () => {}): Promise<ArchivoLeido> {
+export async function leerArchivo(archivo: File, progreso: Progreso = () => {}, clave?: string): Promise<ArchivoLeido> {
   const e = ext(archivo.name)
   const tipo = archivo.type
   if (archivo.size > 25 * 1024 * 1024) throw new ErrorLectura('El archivo es muy grande (más de 25 MB). Probá exportando un período más corto.')
   if (['xlsx', 'xls', 'xlsm', 'ods'].includes(e)) return { filas: await leerExcel(archivo, progreso), origen: 'tabla' }
   if (['ofx', 'qfx'].includes(e)) return { filas: leerOfx(await leerTexto(archivo)), origen: 'ofx' }
-  if (e === 'pdf' || tipo === 'application/pdf') return { filas: await leerPdf(archivo, progreso), origen: 'pdf' }
+  if (e === 'pdf' || tipo === 'application/pdf') return { filas: await leerPdf(archivo, progreso, clave), origen: 'pdf' }
   if (tipo.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp'].includes(e))
     return { filas: renglonesAFilas(await leerFoto(archivo, progreso)), origen: 'foto' }
   // CSV, TXT o cualquier otro texto
@@ -108,12 +116,18 @@ async function leerExcel(archivo: File, progreso: Progreso): Promise<Filas> {
 }
 
 // ---------- PDF ----------
-async function leerPdf(archivo: File, progreso: Progreso): Promise<Filas> {
+async function leerPdf(archivo: File, progreso: Progreso, clave?: string): Promise<Filas> {
   progreso('Abriendo el PDF…')
   const pdfjs = await import('pdfjs-dist')
   const { default: worker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
   pdfjs.GlobalWorkerOptions.workerSrc = worker
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) }).promise
+  let doc
+  try {
+    doc = await pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()), password: clave }).promise
+  } catch (e) {
+    if ((e as { name?: string })?.name === 'PasswordException') throw new ErrorClave(Boolean(clave))
+    throw e
+  }
   const renglones: Renglon[] = []
   let conTexto = false
   let desplazamiento = 0 // para que la altura siga creciendo de una página a la siguiente

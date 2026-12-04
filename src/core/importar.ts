@@ -99,8 +99,14 @@ export function leerFecha(c: Celda, hoy: string): string | null {
   if (m) return armarFecha(+m[1], +m[2], +m[3])
   m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})(?!\d)/)
   if (m) return armarFecha(+m[3], +m[2], +m[1])
-  m = s.match(/^(\d{1,2})[\s\-/.]+([a-z]{3})[a-z]*\.?[\s\-/.]+(\d{2,4})(?!\d)/)
-  if (m && MESES[m[2]]) return armarFecha(+m[3], MESES[m[2]], +m[1])
+  m = s.match(/^(\d{1,2})[\s\-/.]+([a-z]{3})([a-z]*)\.?[\s\-/.]+(\d{2,4})(?!\d)/)
+  if (m && MESES[m[2]]) {
+    // Resúmenes de tarjeta (Prisma): "26 Setiem 05" es año 26, septiembre, día 5. Se reconoce por el mes
+    // escrito con 4 letras o más y dos números de dos cifras, cuando el primero es un año posible.
+    const anioCorto = +hoy.slice(2, 4)
+    const esPrisma = m[1].length === 2 && m[4].length === 2 && (m[2] + m[3]).length >= 4 && +m[1] <= anioCorto && +m[1] >= anioCorto - 5
+    return esPrisma ? armarFecha(+m[1], MESES[m[2]], +m[4]) : armarFecha(+m[4], MESES[m[2]], +m[1])
+  }
   m = s.match(/^(\d{1,2})[-/.](\d{1,2})$/) ?? s.match(/^(\d{1,2})[\s\-/.]+([a-z]{3})[a-z]*\.?$/)
   if (m) {
     const mes = /\d/.test(m[2]) ? +m[2] : MESES[m[2]]
@@ -163,21 +169,25 @@ const PISTAS: Record<Exclude<Rol, 'ignorar'>, string[]> = {
   credito: ['credito', 'creditos', 'haber', 'ingreso', 'ingresos', 'entrada', 'entradas', 'deposito', 'abono', 'credit', 'credit amount', 'net credit amount'],
   saldo: ['saldo', 'balance', 'partial balance', 'saldo parcial', 'saldo disponible', 'balance amount', 'saldo en cuenta'],
   moneda: ['moneda', 'currency', 'divisa'],
-  estado: ['estado', 'status'],
+  estado: ['estado', 'status', 'tipo de movimiento'],
 }
 
-function rolDeEncabezado(c: Celda): Rol | null {
+// Qué columna es según su título. Gana la pista más larga; a igual largo, la que está al principio
+// ("Saldo Pesos" es saldo, no monto). "prioridad" es la posición de la pista en su lista (menor = más típica).
+function encabezado(c: Celda): { rol: Rol; prioridad: number } | null {
   const t = normalizar(texto(c))
   if (!t || t.length > 40) return null
-  let mejor: { rol: Rol; largo: number } | null = null
+  let mejor: { rol: Rol; puntos: number; prioridad: number } | null = null
   for (const [rol, pistas] of Object.entries(PISTAS) as [Rol, string[]][]) {
-    for (const p of pistas) {
+    pistas.forEach((p, prioridad) => {
       const coincide = t === p || t.startsWith(p + ' ') || t.endsWith(' ' + p) || t.includes(' ' + p + ' ')
-      if (coincide && (!mejor || p.length > mejor.largo)) mejor = { rol, largo: p.length }
-    }
+      const puntos = p.length + (t === p ? 1 : t.startsWith(p) ? 0.5 : 0)
+      if (coincide && (!mejor || puntos > mejor.puntos)) mejor = { rol, puntos, prioridad }
+    })
   }
-  return mejor?.rol ?? null
+  return mejor ? { rol: (mejor as { rol: Rol }).rol, prioridad: (mejor as { prioridad: number }).prioridad } : null
 }
+const rolDeEncabezado = (c: Celda): Rol | null => encabezado(c)?.rol ?? null
 
 const tieneDatos = (fila: Celda[]) => fila.some((c) => texto(c) !== '')
 
@@ -199,7 +209,14 @@ function buscarEncabezado(filas: Filas): number {
 // Cuánto de cada columna parece fecha / número / texto (para archivos sin encabezados o con nombres raros)
 function perfilColumnas(filas: Filas, desde: number, hoy: string) {
   const ancho = Math.max(0, ...filas.map((f) => f.length))
-  const muestra = filas.slice(desde, desde + 200).filter(tieneDatos)
+  const enc = desde > 0 ? normalizar(filas[desde - 1].map(texto).join('|')) : ''
+  const llenasEnc = desde > 0 ? filas[desde - 1].filter((c) => texto(c) !== '').length : 0
+  const muestra = filas
+    .slice(desde, desde + 200)
+    .filter((f) => {
+      const llenas = f.filter((c) => texto(c) !== '').length
+      return llenas > 0 && (llenasEnc < 4 || llenas >= 2) && normalizar(f.map(texto).join('|')) !== enc
+    })
   return Array.from({ length: ancho }, (_, j) => {
     let fechas = 0, numeros = 0, textos = 0, negativos = 0, llenas = 0
     const distintos = new Set<string>()
@@ -228,10 +245,15 @@ export function detectarColumnas(filas: Filas, hoy: string, nombreArchivo = ''):
   const perfil = perfilColumnas(filas, enc + 1, hoy)
   const roles: Rol[] = perfil.map(() => 'ignorar')
   if (enc >= 0) {
+    const elegidas = new Map<Rol, { j: number; prioridad: number }>()
     filas[enc].forEach((c, j) => {
-      const r = rolDeEncabezado(c)
-      if (r && j < roles.length && !roles.includes(r)) roles[j] = r
+      const e = encabezado(c)
+      if (!e || j >= roles.length) return
+      if (e.rol === 'descripcion' && perfil[j].llenas > 0 && perfil[j].texto < 0.3) return // "Referencia" con números
+      const antes = elegidas.get(e.rol)
+      if (!antes || e.prioridad < antes.prioridad) elegidas.set(e.rol, { j, prioridad: e.prioridad })
     })
+    for (const [r, { j }] of elegidas) roles[j] = r
     // un encabezado "fecha" sin fechas debajo no sirve (pasa con "fecha valor" vacía, por ejemplo)
     roles.forEach((r, j) => {
       if (r === 'fecha' && perfil[j].fecha < 0.5) roles[j] = 'ignorar'
@@ -371,6 +393,9 @@ export function sugerirCategoria(desc: string, tipo: 'gasto' | 'ingreso', aprend
 
 // ---------- Armado de movimientos ----------
 const FALLIDA = /(fail|fallid|rechaz|cancel|pendient|pending|reject|declin|revert|anulad|expired|vencid)/
+// Rótulos de totales y saldos (no son movimientos). "TOTAL DISTRIBUIDORA SA" o "SALDO A FAVOR AFIP" sí lo son.
+export const ROTULO_DE_TOTAL =
+  /^((sub)?total(es)?( (de |del |a )?(los )?(debitos|creditos|movimientos|consumos|periodo|mes|pagar|general|pesos|dolares|cuotas|transportar|en pesos|en dolares)\b.*)?|saldo (anterior|inicial|final|actual|al\b.*|de apertura|de cierre|promedio.*|del periodo|a transportar)|transporte|subtotal.*|saldo)$/
 const FILA_DE_TOTAL = /^(total|totales|saldo anterior|saldo inicial|saldo final|saldo al|subtotal|saldo de apertura|saldo de cierre)/
 
 export function armarMovimientos(
@@ -405,11 +430,30 @@ export function armarMovimientos(
   const movimientos: Movimiento[] = []
   let descartadas = 0
   let saldoAnterior: number | null = null
+  let ultimaFecha: string | null = null
 
-  filas.forEach((fila, i) => {
+  // Si el archivo va del más nuevo al más viejo, se recorre al revés para que el saldo anterior sea el correcto
+  const fechasEnOrden = filas
+    .map((f, i) => (i > lectura.filaEncabezado && jFecha >= 0 ? leerFecha(f[jFecha], hoy) : null))
+    .filter((f): f is string => f !== null)
+  let bajan = 0, suben = 0
+  fechasEnOrden.forEach((f, k) => {
+    if (k === 0) return
+    if (f < fechasEnOrden[k - 1]) bajan++
+    else if (f > fechasEnOrden[k - 1]) suben++
+  })
+  const descendente = bajan > suben
+  const indices = filas.map((_, i) => i)
+  if (descendente) indices.reverse()
+
+  indices.forEach((i) => {
+    const fila = filas[i]
     if (i <= lectura.filaEncabezado || !tieneDatos(fila)) return
-    const fecha = jFecha >= 0 ? leerFecha(fila[jFecha], hoy) : null
     const desc = jDesc >= 0 ? texto(fila[jDesc]) : ''
+    let fecha = jFecha >= 0 ? leerFecha(fila[jFecha], hoy) : null
+    // Fecha solo en el primer movimiento del día: los siguientes la heredan (si tienen importe y la celda está vacía)
+    if (!fecha && !descendente && ultimaFecha && jFecha >= 0 && texto(fila[jFecha]) === '' && desc && !ROTULO_DE_TOTAL.test(normalizar(desc)))
+      fecha = ultimaFecha
     const saldo = jSaldo >= 0 ? leerMonto(fila[jSaldo]) : null
     if (jEstado >= 0 && FALLIDA.test(normalizar(texto(fila[jEstado])))) {
       fallidas++
@@ -422,7 +466,7 @@ export function armarMovimientos(
         return
       }
     }
-    if (FILA_DE_TOTAL.test(normalizar(desc)) || !fecha) {
+    if (!fecha || (FILA_DE_TOTAL.test(normalizar(desc)) && ROTULO_DE_TOTAL.test(normalizar(desc).replace(/[\d.,$/:-]+/g, ' ').replace(/\s+/g, ' ').trim()))) {
       if (tieneDatos(fila)) descartadas++
       if (saldo !== null) saldoAnterior = saldo
       return
@@ -452,6 +496,7 @@ export function armarMovimientos(
     else tipo = opciones.sinSigno
     if (opciones.invertir) tipo = tipo === 'gasto' ? 'ingreso' : 'gasto'
     if (saldo !== null) saldoAnterior = saldo
+    ultimaFecha = fecha
 
     const monto = Math.round(Math.abs(valor) * 100) / 100
     const repetido = yaEsta.has(`${tipo === 'gasto' ? 'g' : 'i'}|${fecha}|${monto.toFixed(2)}`)
@@ -469,6 +514,7 @@ export function armarMovimientos(
       ...(esPagoTarjeta ? { aviso: 'Es el pago de la tarjeta: no es un gasto ni un ingreso nuevo.' } : {}),
     })
   })
+  if (descendente) movimientos.reverse() // se muestran en el mismo orden que el archivo
   const resultado: Resultado = { movimientos, descartadas }
   if (fallidas) resultado.fallidas = fallidas
   if (monedaElegida) resultado.moneda = monedaElegida
@@ -521,10 +567,30 @@ function separar(linea: string) {
     const cand = fin[1].trim()
     // un número suelto como "12" (sucursal, cuota) no es un monto: tiene que tener decimales, miles o 4+ cifras
     if (!pareceMonto(cand)) break
+    const conDecimales = (t: string) => /[.,]\d{2}\)?-?$/.test(t)
+    if (montos.length > 0 && conDecimales(montos[0]) && !conDecimales(cand)) break
+    if (/^0\d+$/.test(cand)) break // "0042": número de sucursal o estación
     montos.unshift(cand)
     resto = resto.slice(0, resto.length - fin[0].length).trim()
   }
   return { resto, montos }
+}
+
+// Arma la descripción de un renglón de PDF o foto y le saca lo que no sirve
+function limpiarDescripcion(partes: { y: number; t: string }[]): string {
+  return [...partes]
+    .sort((a, b) => a.y - b.y)
+    .map((p) => p.t)
+    .join(' ')
+    .replace(/^(naranja x|visa|mastercard|cabal)\s+\d{1,6}\s+/i, '') // "Naranja X 518 CHANGOMAS" → "CHANGOMAS"
+    .replace(/^\d{4,8}\*?\s+/, '') // número de comprobante al principio ("104521*")
+    .replace(/\s(u\$s|us|usd)\s+\d[\d.,]*$/i, '') // "NETFLIX.COM USD 9,99"
+    .replace(/^(u\$s|us|usd)\s+/i, '')
+    .replace(/\s(u\$s|us|usd)$/i, '')
+    .replace(/\s(?:c\.|cuota|cta\.?)\s?(\d{1,2})\s?(?:\/|de)\s?(\d{1,2})$/i, (_, a: string, b: string) => ` (cuota ${+a} de ${+b})`)
+    .replace(/\s(\d{1,2})\/(\d{1,2})$/, (_, a: string, b: string) => ` (cuota ${+a} de ${+b})`)
+    .replace(/\s[+-]$/, '')
+    .trim()
 }
 
 export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
@@ -532,6 +598,7 @@ export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
   type Mov = { fecha: string; partes: { y: number; t: string }[]; y: number; montos: string[]; usd: boolean }
   const movs: Mov[] = []
   const sueltos: { y: number; t: string }[] = []
+  const candidatos: { fecha: string; partes: { y: number; t: string }[]; y: number; montos: string[]; usd: boolean }[] = []
   let saldoInicial: string | null = null
   lista.forEach((r, i) => {
     const y = r.y ?? i
@@ -547,33 +614,84 @@ export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
       }
     }
     const t = r.texto.replace(RE_ID, ' ').replace(/\s+/g, ' ').trim()
-    if (t && !RUIDO.test(t) && separar(t).montos.length === 0 && /[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(t)) sueltos.push({ y, t })
+    if (!t || RUIDO.test(t) || !/[a-zA-ZáéíóúñÁÉÍÓÚÑ]/.test(t)) return
+    const sep = separar(t)
+    if (sep.montos.length === 0) {
+      sueltos.push({ y, t })
+      return
+    }
+    // Renglón sin fecha pero con importe y saldo, justo debajo de otro movimiento: el banco no repite la fecha del día
+    const previo = movs[movs.length - 1]
+    if (previo && sep.montos.length >= 2 && sep.resto.length <= 80 && !ROTULO_DE_TOTAL.test(normalizar(sep.resto).replace(/[\d.,$/:-]+/g, ' ').replace(/\s+/g, ' ').trim())) {
+      const cerca = r.y === undefined || (y > previo.y && y - previo.y <= 60)
+      if (cerca) candidatos.push({ fecha: previo.fecha, partes: [{ y, t: sep.resto }], y, montos: sep.montos, usd: /u\$s|usd|us\$/i.test(r.texto) })
+    }
   })
+  // Solo valen si la mayoría de los movimientos con fecha también trae importe y saldo
+  if (candidatos.length > 0 && movs.filter((m) => m.montos.length >= 2).length >= movs.length * 0.6) {
+    movs.push(...candidatos)
+    movs.sort((a, b) => a.y - b.y)
+  }
   // Descripciones en varias líneas: cada línea suelta va con el movimiento más cercano (si está cerca)
   if (movs.length > 1 && lista.some((r) => r.y !== undefined)) {
     const pasos = movs.slice(1).map((m, k) => m.y - movs[k].y).filter((d) => d > 0).sort((a, b) => a - b)
     const tope = (pasos[Math.floor(pasos.length / 2)] ?? 20) * 0.75
+    // Alto de un renglón: la menor distancia entre dos renglones seguidos
+    const ys = [...new Set(lista.map((r, i) => r.y ?? i))].sort((a, b) => a - b)
+    const altos = ys.slice(1).map((y, k) => y - ys[k]).filter((d) => d > 0.5)
+    const renglon = altos.length ? Math.min(...altos) * 1.4 : 0
+    // Primero se pegan las líneas que siguen sin cortes al movimiento de arriba (lo más común en los bancos);
+    // si no, la más cercana (Mercado Pago pone el nombre arriba y abajo del importe)
+    const orden = [...sueltos].sort((a, b) => a.y - b.y)
+    const ultimoY = new Map<Mov, number>()
+    const usados = new Set<{ y: number; t: string }>()
+    for (const s of orden) {
+      const arriba = movs.filter((m) => m.y < s.y).pop()
+      const abajo = movs.find((m) => m.y > s.y)
+      if (!arriba || !renglon) continue
+      const desdeArriba = s.y - (ultimoY.get(arriba) ?? arriba.y)
+      const hastaAbajo = abajo ? abajo.y - s.y : Infinity
+      if (desdeArriba <= renglon && desdeArriba <= hastaAbajo) {
+        arriba.partes.push(s)
+        ultimoY.set(arriba, s.y)
+        usados.add(s)
+      }
+    }
     for (const s of sueltos) {
+      if (usados.has(s)) continue
       let mejor: Mov | null = null
       for (const m of movs) if (!mejor || Math.abs(m.y - s.y) < Math.abs(mejor.y - s.y)) mejor = m
       if (mejor && Math.abs(mejor.y - s.y) <= tope) mejor.partes.push(s)
     }
   }
   const hayDolares = movs.some((m) => m.usd)
+  // Resumen de tarjeta: no hay saldo por renglón; el importe es el último número (pesos o dólares)
+  const todo = normalizar(lista.map((r) => r.texto).join(' '))
+  const esTarjeta =
+    [/pago minimo/, /limite de compra/, /cierre actual/, /proximo cierre/, /vencimiento actual/, /total consumos/, /(^| )su pago en /, /resumen de (tu |la )?tarjeta/]
+      .filter((re) => re.test(todo)).length >= 2
+  if (esTarjeta) {
+    const filas: Filas = [['Resumen de tarjeta de crédito'], ['Fecha', 'Descripción', 'Monto', ...(hayDolares ? ['Moneda'] : [])]]
+    for (const m of movs) filas.push([m.fecha, limpiarDescripcion(m.partes), m.montos[m.montos.length - 1], ...(hayDolares ? [m.usd ? 'USD' : 'ARS'] : [])])
+    return filas
+  }
   const filas: Filas = [['Fecha', 'Descripción', 'Monto', 'Saldo', ...(hayDolares ? ['Moneda'] : [])]]
   if (saldoInicial && movs.some((m) => m.montos.length >= 2)) filas.push(['', 'Saldo anterior', '', separar(saldoInicial).montos[0] ?? saldoInicial, ...(hayDolares ? ['ARS'] : [])])
+  // Una columna que repite siempre la misma palabra (el canal "Web", la sucursal "0001") no es parte del detalle
+  const primeras = movs.map((m) => [...m.partes].sort((a, b) => a.y - b.y)[0]?.t ?? '')
+  const comun = (f: (t: string) => string | undefined) => {
+    const v = primeras.map(f)
+    return movs.length >= 3 && v[0] && v[0].length <= 12 && v.every((x) => x === v[0]) ? v[0] : null
+  }
+  const finComun = comun((t) => (t.includes(' ') ? t.split(' ').pop() : undefined))
+  const inicioComun = comun((t) => (t.includes(' ') ? t.split(' ')[0] : undefined))
   for (const m of movs) {
-    const desc = m.partes
-      .sort((a, b) => a.y - b.y)
-      .map((p) => p.t)
-      .join(' ')
-      .replace(/^(naranja x|visa|mastercard|cabal)\s+\d{1,6}\s+/i, '') // "Naranja X 518 CHANGOMAS" → "CHANGOMAS"
-      .replace(/^\d{4,8}\s+/, '') // número de comprobante al principio
-      .replace(/^(u\$s|us|usd)\s+/i, '')
-      .replace(/\s(u\$s|us|usd)$/i, '')
-      .replace(/\s(\d{1,2})\/(\d{1,2})$/, (_, a: string, b: string) => ` (cuota ${+a} de ${+b})`)
-      .replace(/\s[+-]$/, '')
-      .trim()
+    const p0 = [...m.partes].sort((a, b) => a.y - b.y)[0]
+    if (p0 && finComun && p0.t.endsWith(' ' + finComun)) p0.t = p0.t.slice(0, -finComun.length - 1)
+    if (p0 && inicioComun && p0.t.startsWith(inicioComun + ' ')) p0.t = p0.t.slice(inicioComun.length + 1)
+  }
+  for (const m of movs) {
+    const desc = limpiarDescripcion(m.partes)
     const { montos } = m
     filas.push([m.fecha, desc, montos.length >= 2 ? montos[montos.length - 2] : montos[0], montos.length >= 2 ? montos[montos.length - 1] : '', ...(hayDolares ? [m.usd ? 'USD' : 'ARS'] : [])])
   }
