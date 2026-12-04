@@ -55,7 +55,7 @@ En vez de anotar todo a mano, se sube el archivo que da el banco y Teconomy:
 - **Evita repetidos** y muestra todo antes de guardar; si algo no quedó bien, se deshace con un toque.
 - **Es privado:** el archivo se lee en tu dispositivo y no se sube a ningún lado.
 
-Probado con la forma de los extractos de Mercado Pago, Ualá, Naranja X, Galicia, Santander, BBVA, Nación, Provincia, Macro, ICBC, Credicoop, Brubank, Lemon y AstroPay, y con resúmenes de tarjetas Visa, Mastercard y American Express.
+Probado con la forma de los extractos de Mercado Pago, Ualá, Naranja X, Galicia, Santander, BBVA, Nación, Provincia, Macro, ICBC y Credicoop, y con resúmenes de tarjetas Visa, Mastercard y American Express. Para cualquier otro archivo hay una pantalla para indicar qué es cada columna.
 
 ## Planes
 
