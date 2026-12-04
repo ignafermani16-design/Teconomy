@@ -11,6 +11,8 @@ pensada para que cualquier persona la entienda desde el primer uso.
 
 [Abrir la app](https://teconomy.gestion-gastos.workers.dev)
 
+**Español** · [English](README.en.md)
+
 ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-1c1c1c?logo=supabase&logoColor=3ecf8e)
@@ -87,7 +89,7 @@ Probado con la forma de los extractos de Mercado Pago, Ualá, Naranja X, Galicia
 
 ```
 src/
-├── core/       lógica de negocio: cálculos, asistente, sincronización
+├── core/       lógica de negocio: cálculos, asistente, sincronización, importador
 ├── features/   una carpeta por sección (inicio, gastos, cuentas, reportes…)
 ├── shared/     componentes y utilidades comunes
 └── pruebas/    pruebas automáticas
