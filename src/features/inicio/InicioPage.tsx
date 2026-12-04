@@ -30,7 +30,7 @@ import PrimerosPasos from './PrimerosPasos'
 import TarjetaEsteMes from './TarjetaEsteMes'
 
 // Inicio en tres pasos, de arriba hacia abajo:
-// 1) "Tu dinero hoy" y las dos acciones de siempre, juntas en un solo bloque (lo único que destaca);
+// 1) "Tu dinero hoy", el mes en una frase y las dos acciones, juntos en una tarjeta clara (sin bloques de color);
 // 2) los avisos, solo si hay alguno;
 // 3) el resto en dos columnas tranquilas que se apilan en pantallas chicas.
 
@@ -41,7 +41,7 @@ interface AccionProps {
   onClick: () => void
 }
 
-// Botón grande dentro del bloque azul: ícono, qué hace y para qué
+// Botón grande: ícono, qué hace y para qué. Claro, con borde azul suave
 function Accion({ icono, titulo, texto, onClick }: AccionProps) {
   return (
     <ButtonBase
@@ -52,14 +52,14 @@ function Accion({ icono, titulo, texto, onClick }: AccionProps) {
         textAlign: 'left',
         gap: 1.5,
         p: { xs: 1.5, sm: 2 },
-        minHeight: 64,
+        minHeight: 72,
         borderRadius: 3,
+        border: `1.5px solid ${alpha(t.palette.primary.main, 0.35)}`,
         bgcolor: 'background.paper',
         color: 'text.primary',
-        boxShadow: `0 1px 0 ${alpha(t.palette.common.black, 0.08)}`,
-        transition: 'transform .15s ease',
-        '&:hover': { transform: 'translateY(-1px)' },
-        '&:focus-visible': { outline: `3px solid ${t.palette.background.paper}`, outlineOffset: 3 },
+        transition: 'background-color .15s ease',
+        '&:hover': { bgcolor: alpha(t.palette.primary.main, 0.06) },
+        '&:focus-visible': { outline: `3px solid ${t.palette.primary.main}`, outlineOffset: 2 },
       })}
     >
       <Box sx={{ width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, bgcolor: 'primary.main', color: 'primary.contrastText' }}>
@@ -77,7 +77,7 @@ function Accion({ icono, titulo, texto, onClick }: AccionProps) {
   )
 }
 
-// Forma de los chips de cuentas dentro del bloque azul
+// Forma de los chips de cuentas: grises suaves, sin competir con el número
 function estiloChip(t: Theme) {
   return {
     display: 'inline-flex',
@@ -86,11 +86,10 @@ function estiloChip(t: Theme) {
     px: 1.5,
     py: 0.5,
     borderRadius: 999,
-    bgcolor: alpha(t.palette.primary.contrastText, 0.16),
-    color: 'inherit',
+    bgcolor: t.palette.action.hover,
+    color: t.palette.text.primary,
     fontFamily: 'inherit',
     fontSize: '0.9rem',
-    fontWeight: 600,
     whiteSpace: 'nowrap',
     fontVariantNumeric: 'tabular-nums',
   } as const
@@ -131,6 +130,10 @@ export default function InicioPage() {
   const cuentasVisibles = todasLasCuentas || sobran <= 1 ? cuentasOrdenadas : cuentasOrdenadas.slice(0, MAX_CUENTAS)
 
   const hoy = hoyISO()
+  const mes = hoy.slice(0, 7)
+  const entroMes = ingresos.filter((i) => i.fecha.startsWith(mes) && i.fecha <= hoy).reduce((a, i) => a + i.monto, 0)
+  const salioMes = gastos.filter((g) => g.fecha.startsWith(mes) && g.fecha <= hoy).reduce((a, g) => a + g.monto, 0)
+  const quedaMes = entroMes - salioMes
   const ultimos = [
     ...gastos.filter((g) => g.fecha <= hoy).map((g) => ({ ...g, tipo: 'gasto' as const })),
     ...ingresos.filter((i) => i.fecha <= hoy).map((i) => ({ ...i, tipo: 'ingreso' as const })),
@@ -163,41 +166,41 @@ export default function InicioPage() {
         </Typography>
       </div>
 
-      {/* 1. Lo principal: cuánto tengo y qué quiero anotar */}
-      <Box
-        component="section"
-        aria-label="Tu dinero hoy"
-        sx={{
-          position: 'relative',
-          overflow: 'hidden',
-          borderRadius: 5,
-          p: { xs: 2.5, sm: 3.5 },
-          bgcolor: 'primary.main',
-          color: 'primary.contrastText',
-          animation: 'fadeIn .5s ease both',
-        }}
-      >
-        {/* el punto naranja del logo, como firma */}
-        <Box aria-hidden sx={{ position: 'absolute', right: { xs: -40, sm: -30 }, top: { xs: -40, sm: -30 }, width: { xs: 110, sm: 140 }, height: { xs: 110, sm: 140 }, borderRadius: '50%', bgcolor: '#eb6834' }} />
+      {/* 1. Lo principal: cuánto tengo, cómo va el mes y qué quiero anotar. Sin bloques de color */}
+      <Paper component="section" aria-label="Tu dinero hoy" sx={{ p: { xs: 2.5, sm: 4 }, animation: 'fadeIn .5s ease both' }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          {/* el punto naranja del logo, como firma */}
+          <Box aria-hidden sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#eb6834' }} />
+          <Typography color="text.secondary">Tu dinero hoy</Typography>
+        </Stack>
 
         {cuentas.length === 0 ? (
-          <Box sx={{ pr: { xs: 6, sm: 10 } }}>
-            <Typography sx={{ opacity: 0.9 }}>Tu dinero hoy</Typography>
-            <Typography variant="h5" component="p" sx={{ mt: 0.5, maxWidth: '30ch' }}>
+          <>
+            <Typography variant="h5" component="p" sx={{ mt: 1, maxWidth: '34ch' }}>
               Empezá creando una cuenta, por ejemplo "Efectivo" o tu banco.
             </Typography>
-            <Button component={RouterLink} to="/cuentas" variant="contained" color="inherit" sx={{ mt: 2, color: 'primary.main', bgcolor: 'background.paper', minHeight: 44 }}>
+            <Button component={RouterLink} to="/cuentas" variant="contained" sx={{ mt: 2, minHeight: 44 }}>
               Crear mi primera cuenta
             </Button>
-          </Box>
+          </>
         ) : (
           <>
-            <Typography sx={{ opacity: 0.9 }}>Tu dinero hoy</Typography>
             <Typography
               component="p"
-              sx={{ fontWeight: 800, fontSize: { xs: '2.6rem', sm: '3.6rem' }, lineHeight: 1.05, letterSpacing: '-0.03em', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere', pr: { xs: 5, sm: 8 } }}
+              sx={{ fontWeight: 800, fontSize: { xs: '2.6rem', sm: '3.4rem' }, lineHeight: 1.1, letterSpacing: '-0.03em', color: 'primary.main', fontVariantNumeric: 'tabular-nums', overflowWrap: 'anywhere' }}
             >
               {moneda.format(totalAnimado)}
+            </Typography>
+            {/* El mes en una frase, en palabras simples */}
+            <Typography sx={{ mt: 1.5, fontSize: '1.1rem', maxWidth: '52ch' }}>
+              {entroMes === 0 && salioMes === 0 ? (
+                <>Este mes todavía no anotaste movimientos.</>
+              ) : (
+                <>
+                  En lo que va del mes entraron <b>{moneda.format(entroMes)}</b> y salieron <b>{moneda.format(salioMes)}</b>.{' '}
+                  {entroMes > 0 && (quedaMes >= 0 ? <>Te quedan <b>{moneda.format(quedaMes)}</b>.</> : <>Gastaste un poco más de lo que entró.</>)}
+                </>
+              )}
             </Typography>
             <Stack direction="row" id="cuentas-inicio" sx={{ flexWrap: 'wrap', gap: 1, mt: 2 }}>
               {cuentasVisibles.map((c) => (
@@ -205,9 +208,9 @@ export default function InicioPage() {
                   key={c.id}
                   component={RouterLink}
                   to="/cuentas"
-                  sx={(t) => ({ ...estiloChip(t), textDecoration: 'none', '&:hover': { bgcolor: alpha(t.palette.primary.contrastText, 0.26) } })}
+                  sx={(t) => ({ ...estiloChip(t), textDecoration: 'none', '&:hover': { bgcolor: t.palette.action.selected } })}
                 >
-                  {c.nombre} {moneda.format(saldos.get(c.id) ?? c.saldoInicial)}
+                  {c.nombre} · {moneda.format(saldos.get(c.id) ?? c.saldoInicial)}
                 </Box>
               ))}
               {sobran > 1 && (
@@ -218,10 +221,12 @@ export default function InicioPage() {
                   sx={(t) => ({
                     ...estiloChip(t),
                     gap: 0.5,
-                    border: `1px solid ${alpha(t.palette.primary.contrastText, 0.5)}`,
+                    border: `1px solid ${t.palette.divider}`,
                     bgcolor: 'transparent',
-                    '&:hover': { bgcolor: alpha(t.palette.primary.contrastText, 0.16) },
-                    '&:focus-visible': { outline: `2px solid ${t.palette.primary.contrastText}`, outlineOffset: 2 },
+                    color: 'primary.main',
+                    fontWeight: 600,
+                    '&:hover': { bgcolor: t.palette.action.hover },
+                    '&:focus-visible': { outline: `2px solid ${t.palette.primary.main}`, outlineOffset: 2 },
                   })}
                 >
                   {todasLasCuentas ? 'Ver menos' : `y ${sobran} más`}
@@ -235,34 +240,32 @@ export default function InicioPage() {
           </>
         )}
 
-        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5, mt: { xs: 2.5, sm: 3 } }}>
+        <Divider sx={{ my: { xs: 2.5, sm: 3 } }} />
+        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1.5 }}>
           <Accion icono={<IconoGastos />} titulo="Anotar un gasto" texto="Algo que pagaste o compraste" onClick={() => setDialogo('gasto')} />
           <Accion icono={<IconoIngresos />} titulo="Anotar un ingreso" texto="Dinero que recibiste" onClick={() => setDialogo('ingreso')} />
         </Stack>
-      </Box>
+      </Paper>
 
       {/* 2. Avisos: solo aparecen cuando hay algo para contar */}
       <PrimerosPasos />
       <CierreDeMes />
       <AvisosSuaves onAnotarGasto={() => setDialogo('gasto')} onAnotarIngreso={() => setDialogo('ingreso')} />
       {avisosLimites.length > 0 && (
-        <Stack spacing={1}>
-          {avisosLimites.map((a) => (
-            <Alert
-              key={a.categoria}
-              severity={a.pct > 100 ? 'warning' : 'info'}
-              action={
-                <Button color="inherit" size="small" component={RouterLink} to="/presupuestos" sx={{ whiteSpace: 'nowrap' }}>
-                  Ver límites
-                </Button>
-              }
-            >
-              {a.pct > 100
-                ? `En ${a.categoria} pasaste el límite por ${moneda.format(a.usado - a.limite)}. Podés ajustarlo o tenerlo en cuenta para lo que queda del mes.`
-                : `En ${a.categoria} ya usaste el ${Math.floor(a.pct)} % de tu límite.`}
-            </Alert>
-          ))}
-        </Stack>
+        <Alert
+          severity="warning"
+          action={
+            <Button color="inherit" size="small" component={RouterLink} to="/presupuestos" sx={{ whiteSpace: 'nowrap' }}>
+              Ver límites
+            </Button>
+          }
+        >
+          {avisosLimites.length > 1
+            ? `Revisá tus límites en ${avisosLimites.map((a) => a.categoria).join(', ').replace(/, ([^,]*)$/, ' y $1')}: estás cerca o ya los pasaste.`
+            : avisosLimites[0].pct > 100
+              ? `En ${avisosLimites[0].categoria} pasaste el límite por ${moneda.format(avisosLimites[0].usado - avisosLimites[0].limite)}. Podés ajustarlo o tenerlo en cuenta para lo que queda del mes.`
+              : `En ${avisosLimites[0].categoria} ya usaste el ${Math.floor(avisosLimites[0].pct)} % de tu límite.`}
+        </Alert>
       )}
 
       {/* 3. El resto, en dos columnas que se apilan solas cuando no entran */}
