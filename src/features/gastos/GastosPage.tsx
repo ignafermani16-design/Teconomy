@@ -15,7 +15,7 @@ export default function GastosPage() {
     <Stack spacing={3}>
       <TituloPagina
         titulo="Gastos"
-        ayuda="Anotá cada vez que gastás plata. Si pagás en cuotas, elegí cuántas y el total se reparte mes a mes."
+        ayuda="Anotá cada vez que gastás dinero. Si pagás en cuotas, elegí cuántas y el total se reparte mes a mes."
       >
         <Button variant="contained" size="large" startIcon={<IconoMas />} onClick={() => setNuevo(true)}>
           Nuevo gasto

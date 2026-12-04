@@ -52,13 +52,13 @@ export default function CuentasList({ onEditar, onNuevo }: Props) {
   if (cuentas.length === 0) {
     const crear = (nombre: string, tipo: TipoCuenta) => {
       agregar({ nombre, tipo, saldoInicial: 0 })
-      useAvisos.getState().informar(`Listo, creamos "${nombre}". Tocala para cargar cuánta plata tiene.`, undefined, 'exito')
+      useAvisos.getState().informar(`Listo, creamos "${nombre}". Tocala para cargar cuánto dinero tiene.`, undefined, 'exito')
     }
     return (
       <EstadoVacio
         Icono={IconoCuentas}
-        titulo="Contanos dónde tenés tu plata"
-        texto="Una cuenta es cada lugar donde guardás plata: tu efectivo, un banco o una billetera virtual. Después, cada gasto o ingreso lo anotás en una de ellas. Elegí una para empezar:"
+        titulo="Contanos dónde tenés tu dinero"
+        texto="Una cuenta es cada lugar donde guardás dinero: tu efectivo, un banco o una billetera virtual. Después, cada gasto o ingreso lo anotás en una de ellas. Elegí una para empezar:"
         accion={{ texto: 'Crear con otro nombre', onClick: onNuevo }}
         extra={
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', justifyContent: 'center', mt: 2 }}>

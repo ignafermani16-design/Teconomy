@@ -56,7 +56,7 @@ export default function AsistentePage() {
     {
       clave: 0,
       rol: 'asistente',
-      respuesta: { parrafos: ['¡Hola! Soy el asistente de Teconomy. Te cuento cosas de tu plata con tus propios datos y te explico cómo usar la app. Elegí una pregunta o escribí la tuya:'] },
+      respuesta: { parrafos: ['¡Hola! Soy el asistente de Teconomy. Te cuento cosas de tu dinero con tus propios datos y te explico cómo usar la app. Elegí una pregunta o escribí la tuya:'] },
       chips: INICIALES.map((id) => preguntaPorId(id)!),
     },
   ])

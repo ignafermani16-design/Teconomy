@@ -159,7 +159,7 @@ export default function IngresoForm({ inicial, onTerminar, simple = false, dialo
               sx={{ width: ancho(200) }}
               {...field}
               error={!!errors.cuentaId}
-              helperText={errors.cuentaId?.message ?? '¿Dónde entró la plata?'}
+              helperText={errors.cuentaId?.message ?? '¿Dónde entró el dinero?'}
             >
               {cuentas.map((c) => (
                 <MenuItem key={c.id} value={c.id}>

@@ -15,7 +15,7 @@ export default function CuentasPage() {
     <Stack spacing={3}>
       <TituloPagina
         titulo="Cuentas"
-        ayuda="Una cuenta es un lugar donde tenés plata: efectivo, un banco o una billetera virtual. Acá ves cuánto hay en cada una."
+        ayuda="Una cuenta es un lugar donde tenés dinero: efectivo, un banco o una billetera virtual. Acá ves cuánto hay en cada una."
       >
         <Button variant="contained" size="large" startIcon={<IconoMas />} onClick={() => setNuevo(true)}>
           Nueva cuenta

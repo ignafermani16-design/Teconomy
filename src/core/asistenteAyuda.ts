@@ -29,7 +29,7 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     id: 'ayuda_saldo_inicial', grupo: 'Cómo se usa', texto: '¿Qué es el saldo inicial?',
     claves: ['saldo inicial', 'saldo&inicial', 'con cuanto empiezo', 'cuanto pongo al crear', 'que pongo&crear&cuenta', 'que pongo cuando creo', 'cuanto pongo de saldo', 'pongo&crear&cuenta!', 'cuanto pongo!', 'que pongo&cuenta!'],
     parrafos: [
-      'Es la plata que ya tenías en esa cuenta el día que empezás a usar la app. Desde ahí, cada ingreso suma y cada gasto resta.',
+      'Es el dinero que ya tenías en esa cuenta el día que empezás a usar la app. Desde ahí, cada ingreso suma y cada gasto resta.',
       'Por ejemplo: si hoy tenés $50.000 en el banco, ponelo como saldo inicial y listo. No hace falta cargar nada del pasado.',
     ],
     enlace: { texto: 'Ir a Cuentas', ruta: '/cuentas' }, sugerencias: ['ayuda_saldo_no_coincide'],
@@ -159,7 +159,7 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     id: 'ayuda_ahorrar', grupo: 'Cómo se usa', texto: '¿Cómo puedo ahorrar más?',
     claves: ['ahorro mas', 'ahorrar mas', 'puedo ahorrar', 'como ahorrar', 'como ahorro', 'quiero ahorrar', 'tips', 'consejos', 'gasto menos', 'gastar menos', 'mejorar&finanzas', 'mejoro&finanzas', 'organizo&plata', 'organizarme', 'me organizo', 'controlo&gastos', 'controlar&gastos', 'administro&plata', 'administrar&plata', 'ayudame&ahorrar', 'ahorr&tip!', 'ahorr&consej!', 'consejos!', 'tips!', 'control&gastos!', 'control&plata!', 'como&ahorr!', 'como ahorro!', 'ahorrar mas!'],
     parrafos: [
-      'No puedo darte consejos personalizados, pero la app te ayuda a ver con claridad dónde está tu plata, que es el primer paso:',
+      'No puedo darte consejos personalizados, pero la app te ayuda a ver con claridad dónde está tu dinero, que es el primer paso:',
       '1) Mirá en qué categoría gastás más. 2) Revisá tus gastos chicos: sumados pesan más de lo que parece. 3) Ponete un límite en esa categoría, como una guía. 4) Mirá cómo cerrás cada mes en el balance.',
       'Sin presión: ir de a poco funciona mejor que querer cambiarlo todo de golpe.',
     ],
@@ -255,7 +255,7 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     id: 'ayuda_aproximado', grupo: 'Problemas y dudas', texto: '¿Por qué el restante es aproximado?',
     claves: ['aproximado', 'aproximada', 'aproximadamente', 'redondeado', 'redondea', 'exacto', 'exacta', 'por que dice unos', 'por que unos', 'margen', 'como calcula&queda', 'se calcula&queda', 'como se calcula', 'como calcula!', 'se calcula!', 'como se calcula!', 'calcula&queda!', 'aproximado!', 'aproximada!'],
     parrafos: [
-      'Para no darte una falsa sensación de exactitud, redondeamos hacia abajo y dejamos un pequeño margen (5 %) a tu favor: así nunca ves más plata de la que realmente te queda.',
+      'Para no darte una falsa sensación de exactitud, redondeamos hacia abajo y dejamos un pequeño margen (5 %) a tu favor: así nunca ves más dinero de la que realmente te queda.',
       'El número "por día" reparte lo que queda entre los días que faltan del mes, contando hoy.',
     ],
     sugerencias: ['restante'],

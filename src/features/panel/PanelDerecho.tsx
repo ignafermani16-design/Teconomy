@@ -339,7 +339,7 @@ export function TarjetaCotizaciones() {
               )}
               {cuentas.length > 0 && miPlata > 0 && (
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-                  Tu plata ({moneda.format(miPlata)}) equivale a unos{' '}
+                  Tu dinero ({moneda.format(miPlata)}) equivale a unos{' '}
                   {conPrecio.map(({ casa, etiqueta, cot }, k) => (
                     <span key={casa}>
                       {k > 0 && (k === conPrecio.length - 1 ? ' o ' : ', ')}

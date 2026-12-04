@@ -140,7 +140,7 @@ export default function LoginPage() {
           </Typography>
         </Box>
         <Typography color="text.secondary" sx={{ mb: 3, textWrap: 'balance' }}>
-          Anotá lo que gastás. Entendé a dónde va tu plata.
+          Anotá lo que gastás. Entendé a dónde va tu dinero.
         </Typography>
 
         {!configurado ? (

@@ -53,7 +53,7 @@ export default function IngresosList({ onEditar, onNuevo }: Props) {
       <EstadoVacio
         Icono={IconoIngresos}
         titulo="Todavía no anotaste ingresos"
-        texto="Anotá tu sueldo y cualquier plata que te entre para ver cuánto te queda cada mes."
+        texto="Anotá tu sueldo y cualquier dinero que te entre para ver cuánto te queda cada mes."
         accion={{ texto: 'Anotar mi primer ingreso', onClick: onNuevo }}
       />
     )

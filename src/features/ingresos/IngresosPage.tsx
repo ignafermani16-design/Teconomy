@@ -14,7 +14,7 @@ export default function IngresosPage() {
 
   return (
     <Stack spacing={3}>
-      <TituloPagina titulo="Ingresos" ayuda="Anotá la plata que te entra: sueldo, ventas, regalos, etc.">
+      <TituloPagina titulo="Ingresos" ayuda="Anotá el dinero que te entra: sueldo, ventas, regalos, etc.">
         <Button variant="contained" size="large" startIcon={<IconoMas />} onClick={() => setNuevo(true)}>
           Nuevo ingreso
         </Button>

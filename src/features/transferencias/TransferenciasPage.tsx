@@ -16,14 +16,14 @@ export default function TransferenciasPage() {
       <div>
         <TituloPagina
           titulo="Transferencias"
-          ayuda="Sirve para cuando pasás plata de una de tus cuentas a otra, por ejemplo de tu banco a tu billetera virtual."
+          ayuda="Sirve para cuando pasás dinero de una de tus cuentas a otra, por ejemplo de tu banco a tu billetera virtual."
         >
           <Button variant="contained" size="large" startIcon={<IconoMas />} onClick={() => setNuevo(true)}>
           Nueva transferencia
         </Button>
         </TituloPagina>
         <Typography color="text.secondary" sx={{ mt: 1 }}>
-          Pasá plata de una cuenta a otra. No cuenta como gasto ni como ingreso, así que no ensucia
+          Pasá dinero de una cuenta a otra. No cuenta como gasto ni como ingreso, así que no ensucia
           los reportes: solo cambia el saldo de las dos cuentas.
         </Typography>
       </div>

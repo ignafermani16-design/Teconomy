@@ -41,7 +41,7 @@ export default function GastosChicos({ gastos, mes, mesTexto }: Props) {
             Gastos chicos
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Compras sueltas de hasta {moneda.format(umbral)}. Cada una es poca plata, pero se acumulan.
+            Compras sueltas de hasta {moneda.format(umbral)}. Cada una es poco dinero, pero se acumulan.
           </Typography>
         </Box>
         <ToggleButtonGroup

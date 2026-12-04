@@ -141,11 +141,11 @@ export const PREGUNTAS: Pregunta[] = [
   {
     id: 'saldo',
     grupo: 'Mi dinero',
-    texto: '¿Cuánta plata tengo?',
+    texto: '¿Cuánto dinero tengo?',
     claves: ['asciende mi plata', 'plata total!', 'dinero total!', 'cuanta plata', 'plata tengo', 'plata me queda', 'plata hay', 'saldo', 'cuanto tengo', 'dinero tengo', 'cuanto hay', 'cada cuenta', 'mis cuentas', 'patrimonio', 'en total tengo', 'cuanto dispongo', 'con cuanto cuento', 'tengo plata', 'cuanto tengo ahorrado', 'mi saldo', 'mis saldos', 'balance de mis cuentas', 'cuanto tengo en'],
     responder: (c) => {
       if (c.cuentas.length === 0)
-        return { parrafos: ['Todavía no cargaste ninguna cuenta. Una cuenta es cada lugar donde tenés plata: efectivo, un banco o una billetera virtual.'], enlace: { texto: 'Crear mi primera cuenta', ruta: '/cuentas' }, sugerencias: ['ayuda_cuenta'] }
+        return { parrafos: ['Todavía no cargaste ninguna cuenta. Una cuenta es cada lugar donde tenés dinero: efectivo, un banco o una billetera virtual.'], enlace: { texto: 'Crear mi primera cuenta', ruta: '/cuentas' }, sugerencias: ['ayuda_cuenta'] }
       let total = 0
       c.saldos.forEach((s) => (total += s))
       return {
@@ -450,7 +450,7 @@ export const PREGUNTAS: Pregunta[] = [
       if (cuenta) ts = ts.filter((t) => t.origenId === cuenta.id || t.destinoId === cuenta.id)
       if (ts.length === 0)
         return {
-          parrafos: [`No tengo transferencias anotadas ${p.nombre}${cuenta ? ` con ${cuenta.nombre}` : ''}. Si pasás plata de una cuenta a otra (por ejemplo, sacar efectivo del banco), anotala como transferencia.`],
+          parrafos: [`No tengo transferencias anotadas ${p.nombre}${cuenta ? ` con ${cuenta.nombre}` : ''}. Si pasás dinero de una cuenta a otra (por ejemplo, sacar efectivo del banco), anotala como transferencia.`],
           enlace: { texto: 'Ir a Transferencias', ruta: '/transferencias' },
           sugerencias: ['ayuda_transf'],
         }
@@ -555,11 +555,11 @@ export const PREGUNTAS: Pregunta[] = [
 
   // ===== Cómo se usa =====
   AYUDA('ayuda_teconomy', '¿Qué es Teconomy?', ['explicame para que sirve!', 'que hace esta aplicacion!', 'que puedo hacer aca!', 'que es la app!', 'que es la aplicacion!', 'que es la pagina!', 'para que sirve esta pagina!', 'cuentame de teconomy!', 'contame de teconomy!', 'hablame de teconomy!', 'info de teconomy!', 'informacion de teconomy!', 'que es teconomy!', 'para que sirve teconomy!', 'que hace teconomy!', 'como funciona teconomy!', 'explicame teconomy!', 'teconomy', 'de que trata!', 'de que se trata!', 'que es esta app!', 'que es esta aplicacion!', 'que es esta pagina!', 'que es esto!', 'para que sirve la app!', 'para que sirve esta app!', 'para que sirve la aplicacion!', 'para que sirve esto!', 'que hace la app!', 'que hace esta app!', 'de que va la app!', 'de que va esto!', 'explicame la app!', 'explicame la aplicacion!', 'que ofrece!', 'que puedo hacer con la app!', 'que puedo hacer en la app!', 'que se puede hacer aca!'], [
-    'Teconomy es una app para llevar tus finanzas personales con calma: anotás lo que gastás y lo que cobrás, ves cuánta plata tenés en cada cuenta, ponés límites por categoría y mirás gráficos de cómo viene tu mes.',
-    'Sirve para responder cosas como cuánto gasté, cuánto me queda o qué pagos se vienen, sin planillas ni cuentas complicadas. Es de uso personal: cada persona ve solamente sus propios datos. No es un banco ni mueve plata de verdad; solo registra lo que vos anotás.',
+    'Teconomy es una app para llevar tus finanzas personales con calma: anotás lo que gastás y lo que cobrás, ves cuánto dinero tenés en cada cuenta, ponés límites por categoría y mirás gráficos de cómo viene tu mes.',
+    'Sirve para responder cosas como cuánto gasté, cuánto me queda o qué pagos se vienen, sin planillas ni cuentas complicadas. Es de uso personal: cada persona ve solamente sus propios datos. No es un banco ni mueve dinero de verdad; solo registra lo que vos anotás.',
   ], undefined, ['ayuda_empezar', 'ayuda_asistente']),
   AYUDA('ayuda_cuenta', '¿Qué es una cuenta?', ['que es una cuenta', 'para que sirve una cuenta', 'cuenta es', 'que son las cuentas', 'para que las cuentas', 'no entiendo&cuenta', 'eso de cuentas', 'cuenta&que es', 'cuentas&para que', 'que significa&cuenta', 'que cuenta&crear', 'cuenta&crear!', 'cuenta&abrir!'], [
-    'Una cuenta es cada lugar donde tenés plata: tu efectivo, un banco, Mercado Pago u otra billetera. Cuando anotás un gasto o un ingreso, elegís de cuál cuenta salió o en cuál entró.',
+    'Una cuenta es cada lugar donde tenés dinero: tu efectivo, un banco, Mercado Pago u otra billetera. Cuando anotás un gasto o un ingreso, elegís de cuál cuenta salió o en cuál entró.',
     'Así la app sabe cuánto hay en cada lugar. Si recién empezás, creá una que se llame "Efectivo" y listo.',
   ], { texto: 'Ir a Cuentas', ruta: '/cuentas' }, ['ayuda_gasto', 'saldo']),
   AYUDA('ayuda_gasto', '¿Cómo anoto un gasto?', ['anoto un gasto', 'anotar un gasto', 'cargar un gasto', 'agregar un gasto', 'nuevo gasto', 'como cargo un gasto', 'registrar gasto', 'anotar gasto', 'cargar gastos', 'gast&anot', 'gast&carg', 'gast&agreg', 'gast&regist', 'gast&pong', 'gast&pon', 'compr&carg', 'compr&agreg', 'compr&anot', 'compr&regist', 'compr&pon', 'donde&gastos'], [
@@ -589,7 +589,7 @@ export const PREGUNTAS: Pregunta[] = [
     'Las cuotas futuras aparecen en "Próximos pagos" y cuentan en tus reportes del mes que corresponde.',
   ], { texto: 'Ir a Gastos', ruta: '/gastos' }, ['cuotas']),
   AYUDA('ayuda_transf', '¿Para qué sirven las transferencias?', ['transferencia', 'pasar plata', 'pasar de una cuenta', 'mover plata', 'transferir', 'cajero', 'transfier!', 'saque&efectivo', 'saco efectivo', 'sacar efectivo', 'retiro&efectivo', 'pase plata', 'entre mis cuentas', 'entre cuentas', 'de una cuenta a otra', 'pasar&cuenta', 'paso&cuenta', 'muevo&cuenta', 'mover&cuenta', 'efectivo&anot', 'saco&efectivo!', 'sacar&efectivo!', 'saque&efectivo!', 'retiro&efectivo!', 'retire&efectivo!', 'retirar&efectivo!', 'saco&plata&banco!', 'retire plata!', 'cajero!'], [
-    'Sirven para anotar plata que pasás de una cuenta tuya a otra, por ejemplo cuando sacás efectivo del banco. No cuenta como gasto ni como ingreso: solo cambia de lugar.',
+    'Sirven para anotar dinero que pasás de una cuenta tuya a otra, por ejemplo cuando sacás efectivo del banco. No cuenta como gasto ni como ingreso: solo cambia de lugar.',
   ], { texto: 'Ir a Transferencias', ruta: '/transferencias' }, ['saldo']),
   AYUDA('ayuda_borrar', '¿Cómo corrijo o borro algo?', ['corrijo', 'corregir', 'borro', 'borrar', 'eliminar', 'elimino', 'equivoque', 'me equivoque', 'cambiar un gasto', 'editar', 'deshacer', 'edit&gasto', 'edit&ingreso', 'edit&movimiento', 'borr&ingreso', 'modific&gasto', 'modific&ingreso', 'correg&gasto', 'anote mal', 'mal&anote', 'deshag', 'cambio&gasto', 'cambio&monto', 'cambiar&gasto', 'cambiar&monto', 'cambio&ingreso', 'equivoc', 'fe de errata'], [
     'En el celular, tocá el movimiento para editarlo; el botón ⋮ tiene "Eliminar". En la compu, usá "Editar" o el menú "Más".',
@@ -612,10 +612,10 @@ export const PREGUNTAS: Pregunta[] = [
     'Tus datos están en tu cuenta y solo vos podés verlos: cada usuario accede únicamente a lo suyo. Para entrar se usa tu email y contraseña (o Google).',
     'Este asistente responde con reglas que corren en tu propio dispositivo: no manda tus gastos a ninguna IA ni a ningún tercero.',
   ], undefined, ['ayuda_copia']),
-  { ...AYUDA('saludo', 'Hola', ['hola', 'buen dia', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'que tal', 'holis', 'hey'], ['¡Hola! ¿Qué querés saber de tu plata? Podés elegir una pregunta o escribir la tuya.'], undefined, ['resumen', 'saldo', 'proximos']), oculta: true },
+  { ...AYUDA('saludo', 'Hola', ['hola', 'buen dia', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches', 'que tal', 'holis', 'hey'], ['¡Hola! ¿Qué querés saber de tu dinero? Podés elegir una pregunta o escribir la tuya.'], undefined, ['resumen', 'saldo', 'proximos']), oculta: true },
   { ...AYUDA('gracias', 'Gracias', ['gracias', 'genial', 'perfecto', 'excelente', 'buenisimo', 'dale', 'listo', 'joya', 'agradezco', 'muchas gracias', 'mil gracias', 'excelente!'], ['¡De nada! Si necesitás algo más, acá estoy.'], undefined, ['resumen', 'ayuda_asistente']), oculta: true },
   AYUDA('ayuda_asistente', '¿Qué puede hacer este asistente?', ['me podes responder!', 'podes responder!', 'sirve este asistente!', 'sirve&asistente!', 'que sabes!', 'que haces!', 'que cosas&responder!', 'que podes hacer', 'que puedes hacer', 'para que servis', 'ayuda', 'que sabes', 'que haces', 'como funcionas', 'quien sos', 'como se usa', 'como uso', 'instrucciones', 'tutorial', 'no entiendo', 'funciona el asistente', 'que preguntas', 'preguntas&puedo', 'te puedo preguntar', 'que me podes', 'que podes responder'], [
-    'Te cuento cosas de tu plata con tus propios datos (cuánto tenés, en qué gastás, cómo vas con los límites, qué pagos vienen) y te explico cómo usar la app.',
+    'Te cuento cosas de tu dinero con tus propios datos (cuánto tenés, en qué gastás, cómo vas con los límites, qué pagos vienen) y te explico cómo usar la app.',
     'No doy consejos de inversión ni opino sobre tus decisiones: te muestro los números para que decidas con tranquilidad.',
   ], undefined, ['resumen', 'saldo']),
   ...AYUDAS_EXTRA.map((a) => ({ ...AYUDA(a.id, a.texto, a.claves, a.parrafos, a.enlace, a.sugerencias), grupo: a.grupo, oculta: a.oculta })),

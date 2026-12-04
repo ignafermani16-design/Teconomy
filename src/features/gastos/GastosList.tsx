@@ -61,7 +61,7 @@ export default function GastosList({ onEditar, onNuevo }: Props) {
       <EstadoVacio
         Icono={IconoGastos}
         titulo="Todavía no anotaste gastos"
-        texto="Anotá lo que gastás y vas a ver en qué se va tu plata. Si pagás en cuotas, también lo podés cargar."
+        texto="Anotá lo que gastás y vas a ver en qué se va tu dinero. Si pagás en cuotas, también lo podés cargar."
         accion={{ texto: 'Anotar mi primer gasto', onClick: onNuevo }}
       />
     )

@@ -197,7 +197,7 @@ export default function GastoForm({ inicial, onTerminar, simple = false, dialogo
               sx={{ width: ancho(200) }}
               {...field}
               error={!!errors.cuentaId}
-              helperText={errors.cuentaId?.message ?? '¿De dónde salió la plata?'}
+              helperText={errors.cuentaId?.message ?? '¿De dónde salió el dinero?'}
             >
               {cuentas.map((c) => (
                 <MenuItem key={c.id} value={c.id}>

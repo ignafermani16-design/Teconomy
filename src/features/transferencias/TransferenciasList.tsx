@@ -42,7 +42,7 @@ export default function TransferenciasList({ onEditar, onNuevo }: Props) {
     return (
       <EstadoVacio
         Icono={IconoTransferencias}
-        titulo="Todavía no pasaste plata entre tus cuentas"
+        titulo="Todavía no pasaste dinero entre tus cuentas"
         texto="Por ejemplo, de tu banco a tu billetera virtual. Necesitás al menos dos cuentas."
         accion={{ texto: 'Hacer una transferencia', onClick: onNuevo }}
       />
