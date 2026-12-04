@@ -79,6 +79,11 @@ export default function LoginPage() {
       return
     }
 
+    // Para cuentas nuevas se piden 8 caracteres (las contraseñas viejas de 6 siguen sirviendo para entrar)
+    if (esRegistro && v.password.length < 8) {
+      setErrorCampo('password', { message: 'Usá al menos 8 caracteres' })
+      return
+    }
     if (esRegistro && v.repetir !== v.password) {
       setErrorCampo('repetir', { message: 'Las contraseñas no coinciden' })
       return
