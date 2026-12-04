@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './shared/Layout'
 import LoginPage from './features/auth/LoginPage'
@@ -12,7 +13,8 @@ import RestablecerPage from './features/auth/RestablecerPage'
 import TransferenciasPage from './features/transferencias/TransferenciasPage'
 import ReportesPage from './features/reportes/ReportesPage'
 import AsistentePage from './features/asistente/AsistentePage'
-import ImportarPage from './features/importar/ImportarPage'
+// El importador (y sus lectores de Excel, PDF y fotos) se descarga recién cuando alguien lo abre
+const ImportarPage = lazy(() => import('./features/importar/ImportarPage'))
 import ActualizarApp from './shared/ActualizarApp'
 
 export default function App() {
@@ -34,7 +36,7 @@ export default function App() {
           <Route path="recurrentes" element={<RecurrentesPage />} />
           <Route path="presupuestos" element={<PresupuestosPage />} />
           <Route path="reportes" element={<ReportesPage />} />
-          <Route path="importar" element={<ImportarPage />} />
+          <Route path="importar" element={<Suspense fallback={null}><ImportarPage /></Suspense>} />
           <Route path="asistente" element={<AsistentePage />} />
         </Route>
       </Route>
