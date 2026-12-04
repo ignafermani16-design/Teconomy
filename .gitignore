@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Archivos de lectura de fotos: se copian al compilar (scripts/copiar-ocr.mjs)
+public/ocr

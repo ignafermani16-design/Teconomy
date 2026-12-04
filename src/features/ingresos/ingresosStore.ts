@@ -11,6 +11,9 @@ interface IngresosState {
   actualizar: (id: string, datos: Omit<Ingreso, 'id'>) => void
   eliminar: (id: string) => void
   restaurar: (items: Ingreso[]) => void
+  // Importación de un archivo: agrega muchos de una vez (y se pueden quitar todos juntos con Deshacer)
+  importar: (items: Omit<Ingreso, 'id'>[]) => string[]
+  quitarVarios: (ids: string[]) => void
 }
 
 // Los datos viven en Supabase; acá se guarda una copia en memoria (se carga al iniciar sesión)
@@ -49,5 +52,22 @@ export const useIngresosStore = create<IngresosState>()((set, get) => ({
       set((s) => ({ ingresos: s.ingresos.filter((x) => !ids.has(x.id)) })),
     )
     useAvisos.getState().informar('Listo, se recuperó.', undefined, 'exito')
+  },
+
+  importar: (items) => {
+    const nuevos: Ingreso[] = items.map((x) => ({ ...x, id: nuevoId() }))
+    const ids = new Set(nuevos.map((n) => n.id))
+    set((s) => ({ ingresos: [...nuevos, ...s.ingresos].sort((a, b) => b.fecha.localeCompare(a.fecha)) }))
+    if (nuevos.length > 0)
+      nube.insertar('ingresos', nuevos.map(aFilaIngreso), () => set((s) => ({ ingresos: s.ingresos.filter((x) => !ids.has(x.id)) })))
+    return [...ids]
+  },
+
+  quitarVarios: (ids) => {
+    if (ids.length === 0) return
+    const anterior = get().ingresos
+    const quitar = new Set(ids)
+    set((s) => ({ ingresos: s.ingresos.filter((x) => !quitar.has(x.id)) }))
+    nube.eliminarVarios('ingresos', ids, () => set({ ingresos: anterior }))
   },
 }))

@@ -50,6 +50,11 @@ export const nube = {
       encolar(() => supabase!.from(tabla).delete().eq('id', id)),
       deshacer,
     ),
+  eliminarVarios: (tabla: Tabla, ids: string[], deshacer: () => void) =>
+    sincronizar(
+      encolar(() => supabase!.from(tabla).delete().in('id', ids)),
+      deshacer,
+    ),
   eliminarPor: (tabla: Tabla, columna: string, valor: string, deshacer: () => void) =>
     sincronizar(
       encolar(() => supabase!.from(tabla).delete().eq(columna, valor)),

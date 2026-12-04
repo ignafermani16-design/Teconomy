@@ -132,3 +132,6 @@ export const IconoTarjeta = hacer('M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89
 export const IconoAsistente = hacer('M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 9h10v2H7V9zm6 5H7v-2h6v2zm4-6H7V6h10v2z')
 // Avioncito de papel: enviar
 export const IconoEnviar = hacer('M2.01 21L23 12 2.01 3 2 10l15 2-15 2z')
+
+// Hoja con flecha hacia arriba: importar un archivo
+export const IconoImportar = hacer('M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11zM8 15.01l1.41 1.41L11 14.84V19h2v-4.16l1.59 1.59L16 15.01 12.01 11 8 15.01z')

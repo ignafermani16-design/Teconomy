@@ -30,6 +30,7 @@ pensada para que cualquier persona la entienda desde el primer uso.
 
 - **Tu dinero de un vistazo:** saldo total y por cuenta (efectivo, banco, billetera virtual, tarjeta).
 - **Anotar en segundos:** gastos e ingresos con categoría, cuotas y fecha.
+- **Importador universal:** subí el Excel, CSV, PDF, OFX o una foto del resumen de tu banco o billetera; reconoce fechas, montos y categorías, evita repetidos y se puede deshacer. El archivo se lee en tu dispositivo.
 - **Pagos fijos y sueldo:** los movimientos que se repiten se proyectan solos y aparecen en "Próximos pagos".
 - **Límites por categoría:** avisos tranquilos cuando te acercás al límite que pusiste.
 - **Reportes:** en qué se va el dinero, mes a mes.

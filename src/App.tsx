@@ -12,6 +12,7 @@ import RestablecerPage from './features/auth/RestablecerPage'
 import TransferenciasPage from './features/transferencias/TransferenciasPage'
 import ReportesPage from './features/reportes/ReportesPage'
 import AsistentePage from './features/asistente/AsistentePage'
+import ImportarPage from './features/importar/ImportarPage'
 import ActualizarApp from './shared/ActualizarApp'
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="recurrentes" element={<RecurrentesPage />} />
           <Route path="presupuestos" element={<PresupuestosPage />} />
           <Route path="reportes" element={<ReportesPage />} />
+          <Route path="importar" element={<ImportarPage />} />
           <Route path="asistente" element={<AsistentePage />} />
         </Route>
       </Route>

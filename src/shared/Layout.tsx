@@ -30,6 +30,7 @@ import {
   IconoAsistente,
   IconoCuentas,
   IconoGastos,
+  IconoImportar,
   IconoIngresos,
   IconoInicio,
   IconoMenu,
@@ -65,6 +66,7 @@ const grupos = [
     items: [
       { texto: 'Ingresos', ruta: '/ingresos', Icono: IconoIngresos },
       { texto: 'Gastos', ruta: '/gastos', Icono: IconoGastos },
+      { texto: 'Importar', ruta: '/importar', Icono: IconoImportar },
     ],
   },
   {
@@ -347,7 +349,7 @@ export default function Layout() {
       )}
 
       {/* Anotar un gasto desde cualquier pantalla (en Inicio ya están los botones grandes) */}
-      {pathname !== '/inicio' && !(movil && pathname === '/gastos') && pathname !== '/asistente' && (
+      {pathname !== '/inicio' && !(movil && pathname === '/gastos') && pathname !== '/asistente' && pathname !== '/importar' && (
         <Fab
           color="secondary"
           variant="extended"

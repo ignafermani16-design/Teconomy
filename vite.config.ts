@@ -43,6 +43,8 @@ export default defineConfig({
       workbox: {
         // Solo se guardan los archivos de la app; los datos siempre se piden a Supabase en el momento
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // la lectura de fotos (varios MB) se descarga solo cuando alguien la usa
+        globIgnores: ['ocr/**'],
         navigateFallback: '/index.html',
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,

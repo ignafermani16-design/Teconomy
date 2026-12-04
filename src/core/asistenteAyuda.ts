@@ -78,6 +78,15 @@ export const AYUDAS_EXTRA: AyudaDato[] = [
     ],
   },
   {
+    id: 'ayuda_importar', grupo: 'Cómo se usa', texto: '¿Puedo cargar los movimientos de mi banco de una vez?',
+    claves: ['importar!', 'importo!', 'importacion!', 'subir&archivo', 'cargar&archivo', 'subir&excel', 'cargar&excel', 'importar&excel', 'subir&csv', 'resumen&banco', 'resumen&tarjeta', 'movimientos&banco', 'movimientos&mercado pago', 'automatic&carg', 'carga automatica', 'cargar todo junto', 'cargar todos&juntos', 'pdf&resumen', 'foto&resumen', 'extracto!'],
+    parrafos: [
+      'Sí. En el menú entrá a «Importar» y elegí el archivo que descargás de tu banco o de Mercado Pago: Excel, CSV, PDF del resumen, OFX o una foto clara.',
+      'Teconomy reconoce las fechas, los montos y la categoría de cada movimiento, y te muestra todo antes de guardar. Los que ya estaban anotados quedan sin marcar para que no se dupliquen, y si algo no quedó bien podés tocar «Deshacer».',
+      'El archivo se lee en tu dispositivo: no se sube a ningún lado.',
+    ],
+  },
+  {
     id: 'ayuda_fecha', grupo: 'Cómo se usa', texto: '¿Puedo anotar un gasto de otro día?',
     claves: ['ayer&anot!', 'ayer&carg!', 'otro dia&anot!', 'otro dia&carg!', 'otra fecha!', 'fecha&cambi!', 'fecha&equivoc!', 'fecha&mal!', 'atrasado!', 'gastos viejos!', 'gasto viejo!', 'hace dias&carg!', 'hace dias&anot!', 'semana pasada&carg!', 'semana pasada&anot!', 'olvide&anot!', 'olvide&carg!', 'olvide&gasto!', 'anotar&ayer!', 'cargar&ayer!', 'de ayer&puedo!', 'gasto de ayer&puedo!'],
     parrafos: [

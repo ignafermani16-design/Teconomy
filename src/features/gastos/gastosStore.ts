@@ -18,6 +18,9 @@ interface GastosState {
   eliminarCuotas: (cuotaGrupo: string) => void
   // Vuelve a cargar gastos que se acaban de eliminar (botón Deshacer)
   restaurar: (items: Gasto[]) => void
+  // Importación de un archivo: agrega muchos de una vez (y se pueden quitar todos juntos con Deshacer)
+  importar: (items: Omit<Gasto, 'id'>[]) => string[]
+  quitarVarios: (ids: string[]) => void
 }
 
 const porFechaDesc = (a: Gasto, b: Gasto) => b.fecha.localeCompare(a.fecha)
@@ -86,5 +89,22 @@ export const useGastosStore = create<GastosState>()((set, get) => ({
       set((s) => ({ gastos: s.gastos.filter((x) => !ids.has(x.id)) })),
     )
     useAvisos.getState().informar('Listo, se recuperó.', undefined, 'exito')
+  },
+
+  importar: (items) => {
+    const nuevos: Gasto[] = items.map((x) => ({ ...x, id: nuevoId() }))
+    const ids = new Set(nuevos.map((n) => n.id))
+    set((s) => ({ gastos: [...nuevos, ...s.gastos].sort((a, b) => b.fecha.localeCompare(a.fecha)) }))
+    if (nuevos.length > 0)
+      nube.insertar('gastos', nuevos.map(aFilaGasto), () => set((s) => ({ gastos: s.gastos.filter((x) => !ids.has(x.id)) })))
+    return [...ids]
+  },
+
+  quitarVarios: (ids) => {
+    if (ids.length === 0) return
+    const anterior = get().gastos
+    const quitar = new Set(ids)
+    set((s) => ({ gastos: s.gastos.filter((x) => !quitar.has(x.id)) }))
+    nube.eliminarVarios('gastos', ids, () => set({ gastos: anterior }))
   },
 }))
