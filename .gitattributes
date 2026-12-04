@@ -1,0 +1,5 @@
+# Finales de línea iguales en Windows, Mac y Linux (evita avisos LF/CRLF)
+* text=auto eol=lf
+*.png binary
+*.gz binary
+*.wasm binary
