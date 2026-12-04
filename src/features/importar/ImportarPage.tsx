@@ -55,6 +55,8 @@ const ROLES: { rol: Rol; texto: string }[] = [
   { rol: 'debito', texto: 'Sale dinero (débito)' },
   { rol: 'credito', texto: 'Entra dinero (crédito)' },
   { rol: 'saldo', texto: 'Saldo' },
+  { rol: 'moneda', texto: 'Moneda' },
+  { rol: 'estado', texto: 'Estado' },
 ]
 
 // Se recuerda cómo es cada archivo: la próxima vez del mismo banco no se pregunta nada
@@ -137,14 +139,14 @@ export default function ImportarPage() {
     try {
       const { filas: f } = await leerArchivo(archivo, (texto, pc) => setProgreso({ texto, pc }))
       if (f.length === 0) throw new ErrorLectura('El archivo está vacío.')
-      let l = detectarColumnas(f, hoy)
+      let l = detectarColumnas(f, hoy, archivo.name)
       const recordado = leerFormatos()[firmaDe(f, l)]
       let cuenta = ''
       if (recordado && recordado.roles.length === l.roles.length) {
         l = { ...l, roles: recordado.roles, seguro: true }
         setOpciones(recordado.opciones)
         if (cuentas.some((c) => c.id === recordado.cuentaId)) cuenta = recordado.cuentaId
-      } else setOpciones({ sinSigno: 'gasto', invertir: false })
+      } else setOpciones({ sinSigno: 'gasto', invertir: l.esTarjeta ?? false })
       if (!cuenta) cuenta = adivinarCuenta(archivo.name)
       setFilas(f)
       setLectura(l)
@@ -356,8 +358,25 @@ export default function ImportarPage() {
               ) : (
                 <>
                   En <b>{nombreArchivo}</b> encontramos {movimientos.length} {movimientos.length === 1 ? 'movimiento' : 'movimientos'}.{' '}
-                  Vas a importar <b>{cuantos(gastosElegidos.length, 'gasto', 'gastos')}</b> por {moneda.format(suma(gastosElegidos))} y{' '}
-                  <b>{cuantos(ingresosElegidos.length, 'ingreso', 'ingresos')}</b> por {moneda.format(suma(ingresosElegidos))}.
+                  {elegidos.length === 0 ? (
+                    'No hay movimientos marcados para importar.'
+                  ) : (
+                    <>
+                      Vas a importar{' '}
+                      {gastosElegidos.length > 0 && (
+                        <>
+                          <b>{cuantos(gastosElegidos.length, 'gasto', 'gastos')}</b> por {moneda.format(suma(gastosElegidos))}
+                        </>
+                      )}
+                      {gastosElegidos.length > 0 && ingresosElegidos.length > 0 && ' y '}
+                      {ingresosElegidos.length > 0 && (
+                        <>
+                          <b>{cuantos(ingresosElegidos.length, 'ingreso', 'ingresos')}</b> por {moneda.format(suma(ingresosElegidos))}
+                        </>
+                      )}
+                      .
+                    </>
+                  )}
                 </>
               )}
             </Typography>
@@ -366,9 +385,32 @@ export default function ImportarPage() {
                 {repetidos === 1 ? '1 ya estaba anotado y quedó' : `${repetidos} ya estaban anotados y quedaron`} sin marcar, para que no se dupliquen.
               </Typography>
             )}
+            {lectura.esTarjeta && opciones.invertir && (
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                Parece el resumen de una tarjeta de crédito: los consumos se toman como gastos y el pago del resumen queda sin marcar.
+              </Typography>
+            )}
+            {resultado?.moneda && !/^(ARS|\$|PESOS?)$/.test(resultado.moneda) && (
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                Los montos de este archivo están en {resultado.moneda}. Elegí una cuenta en esa moneda, o tenelo en cuenta antes de importar.
+              </Typography>
+            )}
+            {resultado?.otraMoneda && (
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                {resultado.otraMoneda.cantidad === 1 ? '1 movimiento' : `${resultado.otraMoneda.cantidad} movimientos`} en {resultado.otraMoneda.monedas.join(' y ')}{' '}
+                {resultado.otraMoneda.cantidad === 1 ? 'quedó' : 'quedaron'} afuera: solo se importan los de {resultado.moneda}.
+              </Typography>
+            )}
+            {(resultado?.fallidas ?? 0) > 0 && (
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                {resultado!.fallidas} {resultado!.fallidas === 1 ? 'operación rechazada o pendiente no se importa' : 'operaciones rechazadas o pendientes no se importan'}.
+              </Typography>
+            )}
             {(resultado?.descartadas ?? 0) > 0 && (
               <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-                Dejamos afuera {resultado!.descartadas} {resultado!.descartadas === 1 ? 'renglón' : 'renglones'} que no parecían movimientos (títulos, saldos o totales).
+                {resultado!.descartadas === 1
+                  ? 'Dejamos afuera 1 renglón que no parecía un movimiento (título, saldo o total).'
+                  : `Dejamos afuera ${resultado!.descartadas} renglones que no parecían movimientos (títulos, saldos o totales).`}
               </Typography>
             )}
 
@@ -551,6 +593,11 @@ function ListaMovimientos({ movimientos, hoy, onEditar }: { movimientos: Movimie
                   {m.repetido && (
                     <Typography variant="body2" color="text.secondary">
                       Ya estaba anotado
+                    </Typography>
+                  )}
+                  {m.aviso && (
+                    <Typography variant="body2" color="text.secondary">
+                      {m.aviso}
                     </Typography>
                   )}
                   {m.fecha > hoy && (

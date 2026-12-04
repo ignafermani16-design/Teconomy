@@ -6,12 +6,13 @@ import { CATEGORIAS_GASTO, CATEGORIAS_INGRESO, type Gasto, type Ingreso } from '
 export type Celda = string | number | Date | null | undefined
 export type Filas = Celda[][]
 
-export type Rol = 'fecha' | 'descripcion' | 'monto' | 'debito' | 'credito' | 'saldo' | 'ignorar'
+export type Rol = 'fecha' | 'descripcion' | 'monto' | 'debito' | 'credito' | 'saldo' | 'moneda' | 'estado' | 'ignorar'
 
 export interface Lectura {
   filaEncabezado: number // -1 si el archivo no tiene encabezados
   roles: Rol[] // un rol por columna
   seguro: boolean // false: conviene que la persona confirme las columnas
+  esTarjeta?: boolean // parece un resumen de tarjeta de crédito (los consumos vienen en positivo)
 }
 
 export interface Opciones {
@@ -29,11 +30,15 @@ export interface Movimiento {
   categoria: string
   repetido: boolean // ya estaba anotado
   incluir: boolean
+  aviso?: string // por qué quedó sin marcar (ej.: pago de la tarjeta)
 }
 
 export interface Resultado {
   movimientos: Movimiento[]
   descartadas: number // filas que no parecían movimientos
+  fallidas?: number // operaciones rechazadas, canceladas o pendientes (no se importan)
+  moneda?: string // si el archivo dice la moneda (ARS, USD…)
+  otraMoneda?: { cantidad: number; monedas: string[] } // filas en otras monedas que quedaron afuera
 }
 
 // ---------- Texto ----------
@@ -115,7 +120,7 @@ export function leerMonto(c: Celda): number | null {
     negativo = true
     s = s.replace(/-\s*$/, '')
   }
-  s = s.replace(/^(ars|usd|u\$s|us\$|\$)\s*/i, '').replace(/\s*(ars|usd)$/i, '')
+  s = s.replace(/^\+\s*/, '').replace(/^(ars|usd|u\$s|us\$|\$)\s*/i, '').replace(/\s*(ars|usd)$/i, '')
   if (/^-/.test(s.replace(/\s/g, ''))) {
     negativo = !negativo
     s = s.replace(/^\s*-\s*/, '')
@@ -145,9 +150,11 @@ const PISTAS: Record<Exclude<Rol, 'ignorar'>, string[]> = {
   fecha: ['fecha', 'f operacion', 'fecha operacion', 'fecha de operacion', 'fecha de origen', 'fecha movimiento', 'date', 'release date', 'dia', 'fecha valor'],
   descripcion: ['descripcion', 'concepto', 'detalle', 'movimiento', 'comercio', 'establecimiento', 'description', 'motivo', 'referencia', 'transaction type', 'operacion', 'observaciones', 'leyenda', 'nombre'],
   monto: ['monto', 'importe', 'valor', 'amount', 'net amount', 'transaction net amount', 'monto neto', 'importe en pesos', 'pesos', 'total'],
-  debito: ['debito', 'debitos', 'debe', 'egreso', 'egresos', 'salida', 'salidas', 'cargo', 'retiro', 'gasto', 'gastos'],
-  credito: ['credito', 'creditos', 'haber', 'ingreso', 'ingresos', 'entrada', 'entradas', 'deposito', 'abono'],
-  saldo: ['saldo', 'balance', 'partial balance', 'saldo parcial', 'saldo disponible'],
+  debito: ['debito', 'debitos', 'debe', 'egreso', 'egresos', 'salida', 'salidas', 'cargo', 'retiro', 'gasto', 'gastos', 'debit', 'debit amount', 'net debit amount', 'withdrawal'],
+  credito: ['credito', 'creditos', 'haber', 'ingreso', 'ingresos', 'entrada', 'entradas', 'deposito', 'abono', 'credit', 'credit amount', 'net credit amount'],
+  saldo: ['saldo', 'balance', 'partial balance', 'saldo parcial', 'saldo disponible', 'balance amount', 'saldo en cuenta'],
+  moneda: ['moneda', 'currency', 'divisa'],
+  estado: ['estado', 'status'],
 }
 
 function rolDeEncabezado(c: Celda): Rol | null {
@@ -207,7 +214,7 @@ function perfilColumnas(filas: Filas, desde: number, hoy: string) {
   })
 }
 
-export function detectarColumnas(filas: Filas, hoy: string): Lectura {
+export function detectarColumnas(filas: Filas, hoy: string, nombreArchivo = ''): Lectura {
   const enc = buscarEncabezado(filas)
   const perfil = perfilColumnas(filas, enc + 1, hoy)
   const roles: Rol[] = perfil.map(() => 'ignorar')
@@ -250,7 +257,31 @@ export function detectarColumnas(filas: Filas, hoy: string): Lectura {
   }
   const hayMonto = roles.includes('monto') || roles.includes('debito') || roles.includes('credito')
   const seguro = enc >= 0 && roles.includes('fecha') && hayMonto && roles.includes('descripcion')
-  return { filaEncabezado: enc, roles, seguro }
+  return { filaEncabezado: enc, roles, seguro, esTarjeta: pareceTarjeta(filas, enc, roles, nombreArchivo) }
+}
+
+// Resumen de tarjeta de crédito: no tiene saldo, los consumos vienen en positivo
+// y aparece el pago del resumen (en negativo) o el nombre de la tarjeta.
+const PAGO_TARJETA = /(^| )(su pago|pago recibido|pago de (la )?tarjeta|pago tarjeta|pago del resumen|pago resumen|payment received)( |$)/
+function pareceTarjeta(filas: Filas, enc: number, roles: Rol[], nombreArchivo: string): boolean {
+  if (roles.includes('saldo') || roles.includes('debito') || roles.includes('credito')) return false
+  const jM = roles.indexOf('monto')
+  const jD = roles.indexOf('descripcion')
+  if (jM < 0) return false
+  let pos = 0, neg = 0, pago = false
+  filas.forEach((f, i) => {
+    if (i <= enc) return
+    const n = leerMonto(f[jM])
+    if (n === null || n === 0) return
+    if (n > 0) pos++
+    else {
+      neg++
+      if (jD >= 0 && PAGO_TARJETA.test(normalizar(texto(f[jD])))) pago = true
+    }
+  })
+  const encabezado = normalizar([nombreArchivo, ...filas.slice(0, Math.max(enc, 0) + 1).flat().map(texto)].join(' '))
+  const nombreTarjeta = /(^| )(tarjeta|visa|mastercard|master|amex|american express|cabal|credit card|naranja)( |$)/.test(encabezado)
+  return pos > 0 && pos >= neg * 2 && (pago || nombreTarjeta)
 }
 
 export const lecturaCompleta = (roles: Rol[]) =>
@@ -328,6 +359,7 @@ export function sugerirCategoria(desc: string, tipo: 'gasto' | 'ingreso', aprend
 }
 
 // ---------- Armado de movimientos ----------
+const FALLIDA = /(fail|fallid|rechaz|cancel|pendient|pending|reject|declin|revert|anulad|expired|vencid)/
 const FILA_DE_TOTAL = /^(total|totales|saldo anterior|saldo inicial|saldo final|saldo al|subtotal|saldo de apertura|saldo de cierre)/
 
 export function armarMovimientos(
@@ -340,6 +372,21 @@ export function armarMovimientos(
 ): Resultado {
   const col = (r: Rol) => lectura.roles.indexOf(r)
   const jFecha = col('fecha'), jDesc = col('descripcion'), jMonto = col('monto'), jDeb = col('debito'), jCred = col('credito'), jSaldo = col('saldo')
+  const jMoneda = col('moneda'), jEstado = col('estado')
+  // Si hay columna de moneda: se importa una sola (pesos si hay, si no la más usada)
+  let monedaElegida: string | undefined
+  const otras = new Map<string, number>()
+  if (jMoneda >= 0) {
+    const conteo = new Map<string, number>()
+    filas.forEach((f, i) => {
+      if (i <= lectura.filaEncabezado) return
+      const m = texto(f[jMoneda]).toUpperCase()
+      if (m) conteo.set(m, (conteo.get(m) ?? 0) + 1)
+    })
+    const pesos = [...conteo.keys()].find((m) => /^(ARS|\$|PESOS?)$/.test(m))
+    monedaElegida = pesos ?? [...conteo.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
+  }
+  let fallidas = 0
   const yaEsta = new Set([
     ...existentes.gastos.map((g) => `g|${g.fecha}|${g.monto.toFixed(2)}`),
     ...existentes.ingresos.map((i) => `i|${i.fecha}|${i.monto.toFixed(2)}`),
@@ -353,6 +400,17 @@ export function armarMovimientos(
     const fecha = jFecha >= 0 ? leerFecha(fila[jFecha], hoy) : null
     const desc = jDesc >= 0 ? texto(fila[jDesc]) : ''
     const saldo = jSaldo >= 0 ? leerMonto(fila[jSaldo]) : null
+    if (jEstado >= 0 && FALLIDA.test(normalizar(texto(fila[jEstado])))) {
+      fallidas++
+      return
+    }
+    if (monedaElegida && jMoneda >= 0) {
+      const m = texto(fila[jMoneda]).toUpperCase()
+      if (m && m !== monedaElegida) {
+        otras.set(m, (otras.get(m) ?? 0) + 1)
+        return
+      }
+    }
     if (FILA_DE_TOTAL.test(normalizar(desc)) || !fecha) {
       if (tieneDatos(fila)) descartadas++
       if (saldo !== null) saldoAnterior = saldo
@@ -386,6 +444,8 @@ export function armarMovimientos(
 
     const monto = Math.round(Math.abs(valor) * 100) / 100
     const repetido = yaEsta.has(`${tipo === 'gasto' ? 'g' : 'i'}|${fecha}|${monto.toFixed(2)}`)
+    // En un resumen de tarjeta, el pago del resumen no es un ingreso: es plata que ya salió de otra cuenta
+    const esPagoTarjeta = tipo === 'ingreso' && PAGO_TARJETA.test(normalizar(desc))
     movimientos.push({
       clave: `f${i}`,
       fecha,
@@ -394,10 +454,15 @@ export function armarMovimientos(
       tipo,
       categoria: sugerirCategoria(desc, tipo, aprendido),
       repetido,
-      incluir: !repetido && fecha <= hoy,
+      incluir: !repetido && !esPagoTarjeta && fecha <= hoy,
+      ...(esPagoTarjeta ? { aviso: 'Es el pago de la tarjeta: no es un gasto ni un ingreso nuevo.' } : {}),
     })
   })
-  return { movimientos, descartadas }
+  const resultado: Resultado = { movimientos, descartadas }
+  if (fallidas) resultado.fallidas = fallidas
+  if (monedaElegida) resultado.moneda = monedaElegida
+  if (otras.size) resultado.otraMoneda = { cantidad: [...otras.values()].reduce((a, b) => a + b, 0), monedas: [...otras.keys()] }
+  return resultado
 }
 
 const cacheNeg = new WeakMap<Filas, Map<string, boolean>>()
@@ -429,7 +494,14 @@ const RUIDO = /^(\d+\s*\/\s*\d+|p[aá]gina \d+.*|fecha\b.*|descripci[oó]n\b.*|i
 
 function separar(linea: string) {
   // "$ -1.500,00" → "-1.500,00"; "$ 4,59" → "4,59"
-  let resto = linea.replace(/\$\s*-\s*/g, '-').replace(/\$\s*/g, '').replace(RE_ID, ' ').replace(/\s+/g, ' ').trim()
+  let resto = linea
+    .replace(/([+-])\s*\$\s*/g, '$1') // "- $ 500" → "-500"
+    .replace(/\$\s*-\s*/g, '-') // "$ -500" → "-500"
+    .replace(/\$\s*/g, '')
+    .replace(/(^|\s)\+\s*(?=\d)/g, '$1') // "+ 1.000" → "1.000"
+    .replace(RE_ID, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   const montos: string[] = []
   for (;;) {
     const fin = resto.match(new RegExp(`(?:^|\\s)(${RE_MONTO.source})\\s*$`))
@@ -448,8 +520,12 @@ export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
   type Mov = { fecha: string; partes: { y: number; t: string }[]; y: number; montos: string[] }
   const movs: Mov[] = []
   const sueltos: { y: number; t: string }[] = []
+  let saldoInicial: string | null = null
   lista.forEach((r, i) => {
     const y = r.y ?? i
+    // "Saldo anterior 100.000,00" o "Saldo inicial: $ 7.956,11": sirve para saber si el primer movimiento entró o salió
+    const si = r.texto.match(/saldo (anterior|inicial)[^\d-]*(-?\s*\$?\s*-?[\d.,]+)/i)
+    if (si && saldoInicial === null && movs.length === 0) saldoInicial = si[2]
     const m = r.texto.match(RE_FECHA_INICIO)
     if (m) {
       const { resto, montos } = separar(r.texto.slice(m[0].length))
@@ -472,8 +548,16 @@ export function renglonesAFilas(renglones: (string | Renglon)[]): Filas {
     }
   }
   const filas: Filas = [['Fecha', 'Descripción', 'Monto', 'Saldo']]
+  if (saldoInicial && movs.some((m) => m.montos.length >= 2)) filas.push(['', 'Saldo anterior', '', separar(saldoInicial).montos[0] ?? saldoInicial])
   for (const m of movs) {
-    const desc = m.partes.sort((a, b) => a.y - b.y).map((p) => p.t).join(' ')
+    const desc = m.partes
+      .sort((a, b) => a.y - b.y)
+      .map((p) => p.t)
+      .join(' ')
+      .replace(/^\d{4,8}\s+/, '') // número de comprobante al principio
+      .replace(/\s(\d{1,2})\/(\d{1,2})$/, (_, a: string, b: string) => ` (cuota ${+a} de ${+b})`)
+      .replace(/\s[+-]$/, '')
+      .trim()
     const { montos } = m
     filas.push([m.fecha, desc, montos.length >= 2 ? montos[montos.length - 2] : montos[0], montos.length >= 2 ? montos[montos.length - 1] : ''])
   }
