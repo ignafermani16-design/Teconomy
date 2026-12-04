@@ -9,7 +9,7 @@ export function traducirError(mensaje: string): string {
     return 'Confirmá tu email antes de ingresar: te enviamos un enlace.'
   if (m.includes('already registered')) return 'Ya existe una cuenta con ese email.'
   if (m.includes('password should be at least'))
-    return 'La contraseña debe tener al menos 6 caracteres.'
+    return 'La contraseña debe tener al menos 8 caracteres.'
   if (m.includes('should be different from the old password'))
     return 'La contraseña nueva tiene que ser distinta a la anterior.'
   if (m.includes('auth session missing') || m.includes('invalid or has expired'))

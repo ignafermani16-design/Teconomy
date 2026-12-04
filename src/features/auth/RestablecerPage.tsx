@@ -10,7 +10,7 @@ import { useAuth } from './authContext'
 
 const schema = z
   .object({
-    password: z.string().min(6, 'Mínimo 6 caracteres'),
+    password: z.string().min(8, 'Usá al menos 8 caracteres'),
     repetir: z.string(),
   })
   .refine((v) => v.password === v.repetir, {
